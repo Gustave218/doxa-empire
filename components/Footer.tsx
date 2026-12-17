@@ -60,7 +60,7 @@ export function Footer() {
           <div className="footer-top">
             <div className="footer-brand">
               <p className="logo-word light">Doxa<em>Empire</em></p>
-              <p className="footer-tag">Mode, formation et une arrivée en douceur au Kenya. Une maison, quatre façons de grandir.</p>
+              <p className="footer-tag">Mode, formation et une arrivée en douceur à Nairobi. Une maison, quatre façons de grandir.</p>
               <form className="newsletter" onSubmit={(e) => e.preventDefault()}>
                 <label htmlFor="nl" className="sr-only">Email</label>
                 <input id="nl" type="email" placeholder="Votre email pour les nouveautés" />
@@ -84,8 +84,8 @@ export function Footer() {
               <div>
                 <h2 className="footer-h">Voyage</h2>
                 <Link href="/travel#students">Étudiants</Link>
-                <Link href="/travel#settle">S’installer au Kenya</Link>
-                <Link href="/travel#holidays">Vacances</Link>
+                <Link href="/travel#families">S’installer à Nairobi</Link>
+                <Link href="/travel#families">Vacances à Nairobi</Link>
                 <Link href="/travel#enquire">Nous écrire</Link>
               </div>
               <div>

@@ -8,7 +8,7 @@ const SERVICES = [
   { href: "/shop", n: "01", t: "Shop", d: "Découvrez nos produits de qualité : robes élégantes, sandales en cuir et sandales maasaï faites main.", img: "/brand/doxa-logo-trimmed.png", tone: "c-shop", cta: "Découvrir la sélection" },
   { href: "/coaching", n: "02", t: "Coaching", d: "Cours vidéo pour vendre en ligne, faire du marketing et importer.", img: "/thumbs/vendre.jpg", tone: "c-coach", cta: "Voir un extrait" },
   { href: "/ebooks", n: "03", t: "Ebooks", d: "Des guides courts et pratiques à lire ce soir et appliquer demain.", img: null, tone: "c-books", cta: "Parcourir la bibliothèque" },
-  { href: "/travel", n: "04", t: "Voyage et installation", d: "Accueil à l'aéroport, logement et vacances pour étudiants et familles.", img: "/travel/plane.jpg", tone: "c-travel", cta: "Préparer votre arrivée" },
+  { href: "/travel", n: "04", t: "Voyage et installation", d: "Accueil à l'aéroport, logement et vacances à Nairobi pour étudiants et familles.", img: "/travel/plane.jpg", tone: "c-travel", cta: "Préparer votre arrivée" },
 ];
 
 const QUOTES = [
@@ -25,7 +25,7 @@ export default function Home() {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <h1 className="serif display-xxl">Doxa Empire<br /><em>Mode, formation et voyage.</em></h1>
-            <p className="lede">Des vêtements de qualité, des formations pour lancer et faire grandir votre business, et un accompagnement complet pour étudier, vivre ou voyager au Kenya. Tout au même endroit.</p>
+            <p className="lede">Des vêtements de qualité, des formations pour lancer et faire grandir votre business, et un accompagnement complet pour étudier, vivre ou voyager à Nairobi. Tout au même endroit.</p>
             <div className="cta-row">
               <Link href="/shop" className="btn">Voir la collection</Link>
               <Link href="#services" className="btn btn-outline">Nos services</Link>
@@ -133,8 +133,8 @@ export default function Home() {
             <span><small>À</small><strong>NBO</strong><em>Nairobi</em></span>
           </div>
           <p className="eyebrow gold">Voyage et installation</p>
-          <h2 className="serif h2">Karibu Kenya</h2>
-          <p>Étudiants, familles qui s’installent et vacanciers. Accueil à l’aéroport, logement, carte SIM, banque et safaris.</p>
+          <h2 className="serif h2">Karibu Nairobi</h2>
+          <p>Étudiants, familles qui s’installent et vacanciers à Nairobi. Accueil à l’aéroport, logement, carte SIM et banque.</p>
           <ul className="duo-tags"><li>Étudiants</li><li>Installation</li><li>Vacances</li><li>Accueil aéroport</li><li>Logement</li></ul>
           <span className="link-arrow light">Préparer votre arrivée</span>
         </Link>

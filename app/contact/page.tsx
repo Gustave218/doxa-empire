@@ -16,7 +16,7 @@ export default function ContactPage() {
       <div className="section-head center">
         <p className="eyebrow">Contact</p>
         <h1 className="serif display-xl">Nous serions ravis <em>de vous lire.</em></h1>
-        <p className="lede center-block">Une question sur une commande, un cours ou votre installation au Kenya ? Contactez nous comme vous préférez.</p>
+        <p className="lede center-block">Une question sur une commande, un cours ou votre installation à Nairobi ? Contactez nous comme vous préférez.</p>
       </div>
       <div className="contact-grid">
         {CHANNELS.map(({ Icon, t, d, v }) => (

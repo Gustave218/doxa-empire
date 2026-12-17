@@ -4,32 +4,32 @@ import { EnquiryForm } from "./EnquiryForm";
 import { CapIcon, HomeIcon, PlaneIcon, PhoneIcon, CardIcon, PinIcon, ShieldIcon, ChatIcon, CheckIcon, ArrowIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
-  title: "Voyager et s'installer au Kenya",
-  description: "Deux formules d'accompagnement au Kenya : installation des familles pendant un mois et accompagnement des étudiants, de l'université au logement.",
+  title: "Voyager et s'installer à Nairobi",
+  description: "Deux formules d'accompagnement à Nairobi : installation des familles pendant un mois et accompagnement des étudiants, de l'université au logement.",
 };
 
 const AUDIENCES = [
   {
     id: "families", Icon: HomeIcon, title: "Familles, nouveaux arrivants et vacanciers", tone: "t2",
-    lede: "Vous venez au Kenya en famille pour vous installer ou profiter de vacances ? Nous vous accompagnons dans toutes les démarches et les premières étapes de votre arrivée, pendant un mois.",
+    lede: "Vous venez à Nairobi en famille pour vous installer ou profiter de vacances ? Nous vous accompagnons dans toutes les démarches et les premières étapes de votre arrivée, pendant un mois.",
     price: "500 USD",
-    items: ["Réservation d'un logement adapté", "Accueil et transfert depuis l'aéroport", "Aide pour obtenir une carte SIM locale", "Accompagnement dans les démarches de visa", "Achats essentiels pour la maison et courses au supermarché", "Conseils pratiques pour prendre vos repères au Kenya pendant un mois"],
+    items: ["Réservation d'un logement adapté", "Accueil et transfert depuis l'aéroport", "Aide pour obtenir une carte SIM locale", "Accompagnement dans les démarches de visa", "Achats essentiels pour la maison et courses au supermarché", "Conseils pratiques pour prendre vos repères à Nairobi pendant un mois"],
   },
   {
     id: "students", Icon: CapIcon, title: "Étudiants", tone: "t1",
-    lede: "Vous venez étudier à Nairobi, Mombasa ou ailleurs au Kenya ? Nous vous accompagnons de la recherche d'université jusqu'à votre installation sur place.",
+    lede: "Vous venez étudier à Nairobi ? Nous vous accompagnons de la recherche d'université jusqu'à votre installation sur place.",
     price: "700 USD",
-    items: ["Recherche d'universités et de programmes adaptés", "Accompagnement pour l'admission et les documents", "Aide à la demande de Student Pass (permis étudiant)", "Recherche et réservation d'un logement étudiant", "Accueil à l'aéroport et aide pour la carte SIM", "Conseils pratiques pour bien démarrer la vie étudiante au Kenya"],
+    items: ["Recherche d'universités et de programmes adaptés", "Accompagnement pour l'admission et les documents", "Aide à la demande de Student Pass (permis étudiant)", "Recherche et réservation d'un logement étudiant", "Accueil à l'aéroport et aide pour la carte SIM", "Conseils pratiques pour bien démarrer la vie étudiante à Nairobi"],
   },
 ];
 
 const SERVICES = [
-  { Icon: PlaneIcon, t: "Accueil à l'aéroport", d: "Accueil à JKIA ou à l'aéroport Moi et transfert vers votre logement." },
+  { Icon: PlaneIcon, t: "Accueil à l'aéroport", d: "Accueil à l'aéroport JKIA de Nairobi et transfert vers votre logement." },
   { Icon: HomeIcon, t: "Logement", d: "Recherche et réservation de foyers, appartements et maisons adaptés." },
   { Icon: PhoneIcon, t: "SIM et M-Pesa", d: "Aide pour obtenir une ligne locale et accéder aux services mobiles." },
   { Icon: CardIcon, t: "Achats du quotidien", d: "Accompagnement pour les achats essentiels de la maison et les courses." },
   { Icon: ShieldIcon, t: "Visa et permis", d: "Conseils et accompagnement dans les démarches de visa et de permis étudiant." },
-  { Icon: PinIcon, t: "Découverte de la ville", d: "Repères utiles : transports, marchés, commerces, services et conseils pratiques." },
+  { Icon: PinIcon, t: "Découverte de Nairobi", d: "Repères utiles : transports, marchés, commerces, services et conseils pratiques." },
   { Icon: CapIcon, t: "Études", d: "Recherche d'universités, de programmes et accompagnement à l'admission." },
   { Icon: ChatIcon, t: "Un contact sur place", d: "Un hôte local à votre écoute pour vous guider pendant votre installation." },
 ];
@@ -38,11 +38,11 @@ const STEPS = [
   ["Parlez-nous de votre projet", "Envoyez une courte demande et indiquez la formule qui vous intéresse."],
   ["Recevez votre plan", "Un hôte prépare un plan d'arrivée adapté à votre situation."],
   ["Confirmez votre formule", "Nous échangeons avec vous sur les prochaines étapes et l'organisation."],
-  ["Arrivez au Kenya", "Nous vous accueillons et vous accompagnons selon la formule choisie."],
+  ["Arrivez à Nairobi", "Nous vous accueillons et vous accompagnons selon la formule choisie."],
 ];
 
 const FAQ = [
-  ["À qui s'adressent ces formules ?", "La formule Familles, nouveaux arrivants et vacanciers s'adresse aux personnes qui viennent au Kenya pour s'installer ou passer des vacances. La formule Étudiants accompagne celles et ceux qui viennent y poursuivre leurs études."],
+  ["À qui s'adressent ces formules ?", "La formule Familles, nouveaux arrivants et vacanciers s'adresse aux personnes qui viennent à Nairobi pour s'installer ou passer des vacances. La formule Étudiants accompagne celles et ceux qui viennent y poursuivre leurs études. Nous intervenons uniquement à Nairobi."],
   ["Le visa ou le permis étudiant est-il garanti ?", "Non. La décision appartient aux autorités compétentes. Nous vous accompagnons dans les démarches et vous aidons à préparer vos documents."],
   ["Que comprend la formule à 500 USD ?", "Elle comprend un accompagnement d'un mois pour les démarches d'installation, notamment le logement, l'accueil à l'aéroport, la carte SIM et les achats essentiels pour la maison."],
   ["Que comprend la formule à 700 USD ?", "Elle comprend l'accompagnement pour rechercher une université, préparer l'admission et la demande de Student Pass, ainsi que trouver un logement étudiant et organiser l'arrivée."],
@@ -54,9 +54,9 @@ export default function TravelPage() {
       <section className="travel-hero">
         <div className="travel-sun" aria-hidden />
         <div className="wrap travel-hero-inner">
-          <p className="eyebrow gold">Doxa Voyage · Karibu Kenya</p>
-          <h1 className="serif display-xl">Arrivez au Kenya<br /><em>avec un accompagnement local.</em></h1>
-          <p className="lede">Que vous veniez en famille pour vous installer ou comme étudiant, nous vous aidons à organiser votre arrivée, vos démarches et votre logement.</p>
+          <p className="eyebrow gold">Doxa Voyage · Karibu Nairobi</p>
+          <h1 className="serif display-xl">Arrivez à Nairobi<br /><em>avec un accompagnement local.</em></h1>
+          <p className="lede">Que vous veniez en famille pour vous installer ou comme étudiant, nous vous aidons à organiser votre arrivée à Nairobi, vos démarches et votre logement.</p>
           <div className="cta-row">
             <Link href="#enquire" className="btn btn-gold">Préparer mon arrivée</Link>
             <Link href="#services" className="btn btn-ghost-light">Tous les services</Link>
@@ -64,7 +64,7 @@ export default function TravelPage() {
           <ul className="travel-proof">
             <li><strong>2</strong><span>formules d&apos;accompagnement</span></li>
             <li><strong>1 mois</strong><span>d&apos;accompagnement famille</span></li>
-            <li><strong>Kenya</strong><span>un hôte local à vos côtés</span></li>
+            <li><strong>Nairobi</strong><span>un hôte local à vos côtés</span></li>
           </ul>
         </div>
       </section>
@@ -95,7 +95,7 @@ export default function TravelPage() {
           <div className="section-head">
             <div>
               <p className="eyebrow gold">Services</p>
-              <h2 className="serif h2">Les essentiels pour bien commencer au Kenya.</h2>
+              <h2 className="serif h2">Les essentiels pour bien commencer à Nairobi.</h2>
             </div>
           </div>
           <div className="svc-grid">

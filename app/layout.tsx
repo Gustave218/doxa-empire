@@ -11,8 +11,8 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--sans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "Doxa Empire · Mode, formation et vie au Kenya", template: "%s · Doxa Empire" },
-  description: "Achetez robes et sandales maasaï faites main, apprenez à bâtir votre business avec nos vidéos et ebooks, et installez vous au Kenya en toute confiance.",
+  title: { default: "Doxa Empire · Mode, formation et vie à Nairobi", template: "%s · Doxa Empire" },
+  description: "Achetez robes et sandales maasaï faites main, apprenez à bâtir votre business avec nos vidéos et ebooks, et installez vous à Nairobi en toute confiance.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1 };
