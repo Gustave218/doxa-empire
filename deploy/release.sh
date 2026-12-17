@@ -15,7 +15,13 @@ REL="$DATA_DIR/releases/$(date +%Y%m%d-%H%M%S)-$SHA"
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 say "Building $SHA (a few minutes; runs at low priority so Guzones is not slowed down)"
-as_app "cd '$APP_DIR' && nice -n 10 npm ci --no-audit --no-fund --loglevel=error && NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1 nice -n 10 node_modules/.bin/next build"
+# npm download, retried: a dropped connection to the registry should not stop a release
+for attempt in 1 2 3 4; do
+  if as_app "cd '$APP_DIR' && nice -n 10 npm ci --no-audit --no-fund --loglevel=error --fetch-retries=6 --fetch-retry-mintimeout=10000 --fetch-retry-maxtimeout=90000"; then break; fi
+  [ "$attempt" = 4 ] && die "Could not download the packages from npm (network). Nothing was changed on the site; run again later."
+  warn "npm download failed (attempt $attempt), retrying in 20 s"; sleep 20
+done
+as_app "cd '$APP_DIR' && NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1 nice -n 10 node_modules/.bin/next build"
 
 say "Preparing release $REL"
 SWITCHED=0
