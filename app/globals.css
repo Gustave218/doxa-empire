@@ -562,9 +562,12 @@ em { font-style: normal; }
 .travel-hero-unused { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(transparent, rgba(0,0,0,.25)); clip-path: polygon(0 70%, 8% 55%, 15% 62%, 24% 40%, 30% 52%, 38% 46%, 47% 60%, 58% 36%, 66% 54%, 74% 44%, 83% 58%, 92% 48%, 100% 60%, 100% 100%, 0 100%); }
 .travel-hero-inner { position: relative; z-index: 2; }
 .travel-hero .lede { color: rgba(255,255,255,.78); }
-.travel-proof { list-style: none; padding: 0; margin: 48px 0 0; display: flex; gap: 40px; flex-wrap: wrap; }
-.travel-proof strong { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
-.travel-proof span { font-size: 13px; color: rgba(255,255,255,.65); }
+/* Three figures in one even row, separated by thin dividers, on every screen size. */
+.travel-proof { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.travel-proof li { padding: 0 20px; border-left: 1px solid rgba(255,255,255,.18); min-width: 0; }
+.travel-proof li:first-child { padding-left: 0; border-left: 0; }
+.travel-proof strong { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; }
+.travel-proof span { display: block; margin-top: 8px; font-size: 13px; line-height: 1.35; color: rgba(255,255,255,.65); }
 .aud-grid { display: grid; gap: 18px; }
 @media (min-width: 960px) { .aud-grid { grid-template-columns: repeat(3, 1fr); } }
 .aud { border-radius: calc(var(--r) + 6px); padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 100px; border: 1px solid var(--line); transition: transform .4s var(--ease), box-shadow .4s; }
@@ -675,7 +678,7 @@ em { font-style: normal; }
   .hero-float img { width: 40px; height: 40px; }
   .hero-stats { gap: 22px; flex-wrap: wrap; }
   .hero-stats strong, .travel-proof strong { font-size: 28px; }
-  .travel-proof { gap: 24px; margin-top: 32px; }
+  .travel-proof { margin-top: 32px; }
   .travel-sun { width: 260px; height: 260px; border-width: 40px; right: -110px; top: -90px; }
   .svc-card { min-height: 0; }
   .svc-card-img, .svc-card-art { height: 200px; }
@@ -742,7 +745,10 @@ html, body { overflow-x: clip; max-width: 100%; }
   .svc-grid { grid-template-columns: 1fr; }
   .seg button { font-size: 12px; padding: 10px 4px; }
   .travel-sun { right: -220px; top: -220px; width: 380px; height: 380px; border-width: 50px; }
-  .travel-proof { gap: 24px; }
+  .travel-proof li { padding: 0 8px; }
+  .travel-proof li:first-child { padding-left: 0; }
+  .travel-proof strong { font-size: 22px; }
+  .travel-proof span { font-size: 11.5px; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
   .aud { padding: 26px 20px; }
   .cross-link { padding: 22px 18px; }
 }
