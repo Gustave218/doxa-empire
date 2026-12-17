@@ -1,8 +1,8 @@
 .socialSection {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 36px 16px 40px;
+  gap: 2px;
+  padding: 26px 16px 28px;
   background: var(--ivory);
   border-top: 1px solid var(--line);
   text-align: center;
@@ -10,47 +10,46 @@
 
 .socialTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 
 .socialSub {
-  margin: 0 0 16px;
-  font-size: 14px;
+  margin: 0 0 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
-/* Three tiles in one even row, each in its platform's own colours. */
+/* Three slim pills in one even row, each in its platform's own colours. */
 .socialLinks {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  max-width: 480px;
+  max-width: 360px;
 }
 
 .socialLink {
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 86px;
-  padding: 14px 8px;
-  border-radius: 16px;
+  gap: 7px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
   color: #fff;
   text-decoration: none;
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .55);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, .6);
   transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
 }
 
 .socialLink:hover,
 .socialLink:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, .6);
-  filter: brightness(1.06);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, .6);
+  filter: brightness(1.08);
 }
 
 .socialLink svg {
@@ -59,19 +58,18 @@
 }
 
 .socialName {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: .01em;
+  white-space: nowrap;
 }
 
 .tiktok { background: #010101; }
 .facebook { background: #1877F2; }
 .youtube { background: #FF0000; }
 
-@media (max-width: 480px) {
-  .socialLinks { gap: 10px; }
-  .socialLink { min-height: 78px; border-radius: 14px; }
-  .socialName { font-size: 12.5px; }
+/* Very narrow phones: icons only, so the three pills always stay on one line. */
+@media (max-width: 340px) {
+  .socialName { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

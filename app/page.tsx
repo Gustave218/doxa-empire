@@ -160,7 +160,7 @@ export default function Home() {
       <section className="wrap section-sm">
         <div className="pay-strip">
           <div className="pay-strip-head">
-            <span className="pay-strip-icon"><LockIcon size={20} /></span>
+            <span className="pay-strip-icon"><LockIcon size={16} /></span>
             <div>
               <p className="serif h3">Payez comme vous voulez</p>
               <p className="pay-strip-sub">Carte bancaire ou mobile money. Paiement 100 % sécurisé.</p>
@@ -169,11 +169,11 @@ export default function Home() {
           <div className="pay-strip-groups">
             <div className="pay-group">
               <span className="pay-group-label">Carte bancaire</span>
-              <CardMarks height={28} />
+              <CardMarks height={22} />
             </div>
             <div className="pay-group">
               <span className="pay-group-label">Mobile money</span>
-              <MobileMarks height={28} />
+              <MobileMarks height={22} />
             </div>
           </div>
         </div>
