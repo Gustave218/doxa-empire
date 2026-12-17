@@ -28,7 +28,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.images![1]} alt="" className="card-alt" loading="lazy" />
         )}
-        {p.badge && <span className={`tag ${p.was ? "tag-sale" : ""}`}>{p.was ? `-${off}%` : p.badge}</span>}
+        {(p.was || p.badge) && <span className={`tag ${p.was ? "tag-sale" : ""}`}>{p.was ? `-${off}%` : p.badge}</span>}
       </Link>
       <div className="card-body">
         <p className="card-cat">{p.category}</p>

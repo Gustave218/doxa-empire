@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { shopProducts, ebooks } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { EbookCover } from "@/components/Learn";
 import { ArrowIcon, PlayIcon, CapIcon, HomeIcon, SunIcon, StarIcon, CardMarks, MobileMarks, LockIcon } from "@/components/Icons";
@@ -22,7 +22,8 @@ const QUOTES = [
   ["Les sandales perlées sont encore plus belles en vrai. On me les complimente partout.", "Aisha O., Mombasa"],
 ];
 
-export default function Home() {
+export default async function Home() {
+  const { shopProducts, ebooks } = await getCatalog();
   return (
     <>
       {/* ---------- Hero ---------- */}

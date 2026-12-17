@@ -7,6 +7,10 @@ import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { CatalogProvider } from "@/components/CatalogProvider";
+import { PublicOnly } from "@/components/PublicOnly";
+import { getCatalog } from "@/lib/server/catalog";
+import { getUser } from "@/lib/server/auth";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--sans", display: "swap" });
 
@@ -17,20 +21,25 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, maximumScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Products, prices and the signed-in user come from the database on each request.
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [{ products, settings }, user] = await Promise.all([getCatalog(), getUser()]);
+  const initialUser = user ? { id: user.id, email: user.email, name: user.name, phone: user.phone, isAdmin: user.isAdmin } : null;
   return (
     <html lang="fr" className={sans.variable}>
       <body>
-        <AuthProvider>
+        <CatalogProvider products={products} settings={settings}>
+        <AuthProvider initialUser={initialUser}>
         <CartProvider>
           <a href="#main" className="skip">Aller au contenu</a>
-          <Header />
+          <PublicOnly><Header /></PublicOnly>
           <main id="main">{children}</main>
-          <Footer />
-          <CartDrawer />
-          <WhatsAppButton />
+          <PublicOnly><Footer /><CartDrawer /><WhatsAppButton /></PublicOnly>
         </CartProvider>
         </AuthProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

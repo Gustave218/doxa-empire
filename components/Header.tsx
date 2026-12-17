@@ -7,6 +7,7 @@ import { searchAll } from "@/lib/search";
 import { useCart } from "./CartProvider";
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon, UserIcon } from "./Icons";
 import { useAuth } from "./AuthProvider";
+import { useCatalog } from "./CatalogProvider";
 import styles from "./HeaderLogo.module.css";
 
 export const NAV = [
@@ -27,7 +28,8 @@ export function Header() {
   const [search, setSearch] = useState(false);
   const [bump, setBump] = useState(false);
   const [query, setQuery] = useState("");
-  const hits = useMemo(() => searchAll(query), [query]);
+  const { products } = useCatalog();
+  const hits = useMemo(() => searchAll(query, products), [query, products]);
 
   useEffect(() => { setMenu(false); setSearch(false); setQuery(""); }, [path]);
   useEffect(() => {
@@ -53,7 +55,8 @@ export function Header() {
           </nav>
           <div className="header-actions">
             <button className="icon-btn" onClick={() => setSearch((s) => !s)} aria-label="Rechercher des produits"><SearchIcon /></button>
-            <Link href={user ? "/compte" : "/connexion"} className="icon-btn" aria-label={user ? "Mon compte" : "Se connecter"}>{user?.avatar ? <img src={user.avatar} alt="" className="avatar" referrerPolicy="no-referrer" /> : <UserIcon />}</Link>
+            {user?.isAdmin && <Link href="/admin" className="admin-pill">Admin</Link>}
+            <Link href={user ? "/compte" : "/connexion"} className="icon-btn" aria-label={user ? "Mon compte" : "Se connecter"}><UserIcon /></Link>
             <button className={`icon-btn bag-btn ${bump ? "bump" : ""}`} onClick={() => setOpen(true)} aria-label={`Panier, ${count} articles`}>
               <BagIcon />
               {ready && count > 0 && <span className="badge">{count}</span>}
@@ -100,6 +103,7 @@ export function Header() {
           {NAV.map((n) => <Link key={n.href} href={n.href}>{n.label}</Link>)}
           <Link href={user ? "/compte" : "/connexion"}>{user ? "Mon compte" : "Connexion / Inscription"}</Link>
           <Link href="/commandes">Mes commandes / abonnements</Link>
+          {user?.isAdmin && <Link href="/admin" className="menu-admin">Tableau de bord admin</Link>}
           <Link href="/cart">Panier ({ready ? count : 0})</Link>
         </nav>
       </aside>

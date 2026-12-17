@@ -1,4 +1,4 @@
-import { products, productHref, type Product } from "./catalog";
+import { productHref, type Product } from "./catalog";
 
 export type Hit = { href: string; title: string; kind: string; text: string; img?: string };
 
@@ -31,7 +31,7 @@ const kindOf = (p: Product) => (p.type === "physical" ? p.category ?? "Boutique"
 const productText = (p: Product) =>
   [p.name, p.short, p.description, p.category, p.level, kindOf(p), ...(p.colours ?? []), ...(p.chapters ?? []), ...(p.details ?? [])].join(" ");
 
-export function searchAll(q: string, limit = 8): Hit[] {
+export function searchAll(q: string, products: Product[], limit = 8): Hit[] {
   const words = norm(q).split(" ").filter(Boolean);
   if (!words.length) return [];
   const scored: { hit: Hit; score: number }[] = [];

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "./CartProvider";
 import { money, type Product } from "@/lib/catalog";
 import { PayButtons, lineFor } from "./Pay";
+import { useLibrary } from "./useLibrary";
+import { embedUrl } from "@/lib/embed";
 import { LockIcon, PlayIcon, CloseIcon, CheckIcon, BagIcon, BookIcon } from "./Icons";
 
 const TONES = [
@@ -13,8 +15,8 @@ const TONES = [
 
 export function VideoCard({ p, index }: { p: Product; index: number }) {
   const { currency, add } = useCart();
-  // Access is given by the team after the manual (WhatsApp) payment is confirmed.
-  const owned = false;
+  // Unlocked once the team marks the order as paid in the dashboard.
+  const owned = useLibrary().owns(p.slug);
   const [watch, setWatch] = useState<"preview" | "full" | null>(null);
   const [a, b] = TONES[index % TONES.length];
 
@@ -36,7 +38,7 @@ export function VideoCard({ p, index }: { p: Product; index: number }) {
         ) : (
           <div className="locked">
             <span className="lock-chip"><LockIcon size={14} /> Verrouillé</span>
-            <button className="preview-btn" onClick={() => setWatch("preview")}><PlayIcon size={14} /> Voir l’extrait gratuit</button>
+            {p.preview && <button className="preview-btn" onClick={() => setWatch("preview")}><PlayIcon size={14} /> Voir l’extrait gratuit</button>}
           </div>
         )}
       </div>
@@ -59,32 +61,46 @@ export function VideoCard({ p, index }: { p: Product; index: number }) {
               <p className="price-lg">{money(p.price[currency], currency)}</p>
               <button className="link small add-link" onClick={() => add({ slug: p.slug, qty: 1 })}><BagIcon size={14} /> Ajouter au panier</button>
             </div>
-            <PayButtons order={{ lines: [lineFor(p.slug, 1, currency)!], currency, total: p.price[currency] }} title={p.name} />
+            <PayButtons order={{ lines: [lineFor(p, 1, currency)!], currency, total: p.price[currency] }} title={p.name} />
           </>
         )}
       </div>
-      {watch && <VideoModal title={p.name} preview={watch === "preview"} onClose={() => setWatch(null)} />}
+      {watch && <VideoModal title={p.name} slug={p.slug} previewSrc={watch === "preview" ? p.preview : undefined} onClose={() => setWatch(null)} />}
     </article>
   );
 }
 
-export function VideoModal({ title, preview, onClose }: { title: string; preview: boolean; onClose: () => void }) {
+/** Plays the free extract (previewSrc) or, for buyers, the full course video. */
+export function VideoModal({ title, slug, previewSrc, onClose }: { title: string; slug: string; previewSrc?: string; onClose: () => void }) {
+  const [media, setMedia] = useState<{ kind: "iframe" | "video"; src: string } | null>(previewSrc ? embedUrl(previewSrc) : null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (previewSrc) return;
+    fetch(`/api/files/video/${slug}?info=1`, { credentials: "same-origin" })
+      .then(async (r) => { const j = await r.json(); if (r.ok) setMedia(j); else setError(j.error || "Vidéo indisponible."); })
+      .catch(() => setError("Connexion impossible."));
+  }, [slug, previewSrc]);
   return (
     <div className="modal-scrim dark" onClick={onClose}>
       <div className="video-modal" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <div className="row-between">
-          <p className="serif video-modal-title">{title}{preview && <span className="lock-chip">Extrait</span>}</p>
+          <p className="serif video-modal-title">{title}{previewSrc && <span className="lock-chip">Extrait</span>}</p>
           <button className="icon-btn light" onClick={onClose} aria-label="Fermer la vidéo"><CloseIcon /></button>
         </div>
-        <video src="/samples/preview.mp4" controls autoPlay playsInline />
-        <p className="small muted-light">Vidéo d’exemple. Vos vraies leçons seront diffusées ici.</p>
+        {media?.kind === "iframe" ? (
+          <iframe className="video-frame" src={media.src} title={title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+        ) : media ? (
+          <video src={media.src} controls autoPlay playsInline controlsList="nodownload" onContextMenu={(e) => e.preventDefault()} />
+        ) : (
+          <p className="small muted-light">{error || "Chargement…"}</p>
+        )}
       </div>
     </div>
   );
 }
 
 export function EbookCover({ p, size = "md" }: { p: Product; size?: "md" | "lg" }) {
-  const c = p.cover!;
+  const c = p.cover ?? { bg: "#111111", fg: "#ffffff", accent: "#e4318c" };
   if (p.thumb) {
     return (
       <div className={`cover cover-${size} has-img`}>
@@ -105,8 +121,8 @@ export function EbookCover({ p, size = "md" }: { p: Product; size?: "md" | "lg" 
 
 export function EbookCard({ p }: { p: Product }) {
   const { currency, add } = useCart();
-  // The ebook is sent by the team after the manual (WhatsApp) payment is confirmed.
-  const owned = false;
+  // Unlocked once the team marks the order as paid in the dashboard.
+  const owned = useLibrary().owns(p.slug);
   return (
     <article className="ebook" id={p.slug}>
       <Link href={`/ebooks/${p.slug}`} className="ebook-visual" aria-label={p.name}>
@@ -116,16 +132,16 @@ export function EbookCard({ p }: { p: Product }) {
       <div className="ebook-body">
         <h3 className="serif h3"><Link href={`/ebooks/${p.slug}`}>{p.name}</Link></h3>
         <p className="muted">{p.short} {p.description}</p>
-        <p className="ebook-meta"><BookIcon size={16} /> PDF + ePub · {p.pages} pages · Envoyé après paiement</p>
+        <p className="ebook-meta"><BookIcon size={16} /> PDF{p.pages ? ` · ${p.pages} pages` : ""} · {owned ? "Disponible" : "Après paiement"}</p>
         {owned ? (
-          <a className="btn btn-block" href="#" onClick={(e) => e.preventDefault()}><CheckIcon size={16} /> Télécharger votre exemplaire</a>
+          <a className="btn btn-block" href={`/api/files/ebook/${p.slug}`}><CheckIcon size={16} /> Télécharger votre exemplaire</a>
         ) : (
           <>
             <div className="row-between price-row">
               <p className="price-lg">{money(p.price[currency], currency)}</p>
               <button className="link small add-link" onClick={() => add({ slug: p.slug, qty: 1 })}><BagIcon size={14} /> Ajouter au panier</button>
             </div>
-            <PayButtons order={{ lines: [lineFor(p.slug, 1, currency)!], currency, total: p.price[currency] }} title={`${p.name} (ebook)`} />
+            <PayButtons order={{ lines: [lineFor(p, 1, currency)!], currency, total: p.price[currency] }} title={`${p.name} (ebook)`} />
           </>
         )}
       </div>
@@ -135,6 +151,17 @@ export function EbookCard({ p }: { p: Product }) {
 
 export function HeroPlayer({ p }: { p: Product }) {
   const [open, setOpen] = useState(false);
+  if (!p.thumb) return null;
+  if (!p.preview) {
+    return (
+      <div className="hero-player">
+        <div className="hero-player-screen">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={p.thumb} alt={p.name} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="hero-player">
       <button className="hero-player-screen" onClick={() => setOpen(true)} aria-label={`Voir l’extrait : ${p.name}`}>
@@ -143,9 +170,9 @@ export function HeroPlayer({ p }: { p: Product }) {
         <span className="hero-play"><PlayIcon size={30} /></span>
       </button>
       <div className="hero-player-bar" aria-hidden>
-        <PlayIcon size={14} /><span className="hp-track"><span /></span><span className="hp-time">02:14 / {p.minutes}:00</span>
+        <PlayIcon size={14} /><span className="hp-track"><span /></span><span className="hp-time">Extrait gratuit{p.minutes ? ` · ${p.minutes} min` : ""}</span>
       </div>
-      {open && <VideoModal title={p.name} preview onClose={() => setOpen(false)} />}
+      {open && <VideoModal title={p.name} slug={p.slug} previewSrc={p.preview} onClose={() => setOpen(false)} />}
     </div>
   );
 }

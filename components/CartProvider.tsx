@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { bySlug, DELIVERY, FREE_DELIVERY_FROM, type Currency } from "@/lib/catalog";
+import { type Currency } from "@/lib/catalog";
+import { useCatalog } from "./CatalogProvider";
 
 export type CartLine = { slug: string; size?: string; colour?: string; qty: number };
 
@@ -30,6 +31,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrency] = useState<Currency>("USD");
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const { bySlug, delivery: DELIVERY, freeFrom: FREE_DELIVERY_FROM } = useCatalog();
 
   useEffect(() => {
     try {
@@ -37,6 +39,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (Array.isArray(saved?.lines)) setLines(saved.lines.filter((l: CartLine) => bySlug(l.slug)));
     } catch {}
     setReady(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- restore the saved bag once, on mount
   }, []);
   useEffect(() => {
     if (!ready) return;
@@ -75,7 +78,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove: (i) => setLines((prev) => prev.filter((_, j) => j !== i)),
       clear: () => setLines([]),
     };
-  }, [lines, currency, open, ready]);
+  }, [lines, currency, open, ready, bySlug, DELIVERY, FREE_DELIVERY_FROM]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

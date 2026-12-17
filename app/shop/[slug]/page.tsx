@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { shopProducts, bySlug } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductDetail } from "./ProductDetail";
 
-export function generateStaticParams() {
-  return shopProducts.map((p) => ({ slug: p.slug }));
-}
-export const dynamicParams = false;
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = bySlug((await params).slug);
-  return p ? { title: p.name, description: p.short } : {};
+  const p = (await getCatalog()).bySlug((await params).slug);
+  return p ? { title: p.name, description: p.short, openGraph: { images: p.images?.slice(0, 1) ?? [] } } : {};
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { bySlug, shopProducts } = await getCatalog();
   const p = bySlug((await params).slug);
   if (!p || p.type !== "physical") notFound();
   const more = shopProducts.filter((x) => x.slug !== p.slug && x.category === p.category).concat(shopProducts.filter((x) => x.category !== p.category)).slice(0, 4);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, description: p.short, image: p.images,
-    offers: { "@type": "Offer", priceCurrency: "KES", price: p.price.KES },
+    offers: { "@type": "Offer", priceCurrency: "USD", price: p.price.USD },
   };
 
   return (

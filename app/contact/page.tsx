@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import { ChatIcon, PinIcon, PhoneIcon } from "@/components/Icons";
-import { WA_HELLO, WHATSAPP_DISPLAY, WHATSAPP_NUMBER, waLink } from "@/lib/contact";
+import { WA_HELLO, displayPhone, waLink } from "@/lib/contact";
+import { getCatalog } from "@/lib/server/catalog";
 
 export const metadata: Metadata = { title: "Contact", description: "Écrivez à Doxa Empire sur WhatsApp ou rendez nous visite à Nairobi ou Kinshasa." };
 
-const CHANNELS = [
-  { Icon: ChatIcon, t: "WhatsApp", d: "Réponse la plus rapide, de 8 h à 21 h tous les jours", v: WHATSAPP_DISPLAY, href: waLink(WA_HELLO) },
-  { Icon: PhoneIcon, t: "Appel", d: "Du lundi au samedi, de 9 h à 18 h (heure de Nairobi)", v: WHATSAPP_DISPLAY, href: `tel:+${WHATSAPP_NUMBER}` },
-  { Icon: PinIcon, t: "Nairobi", d: "Sur rendez vous", v: "Nairobi, Kenya" },
-  { Icon: PinIcon, t: "Kinshasa", d: "Sur rendez vous", v: "Kinshasa, RD Congo" },
-];
-
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { settings } = await getCatalog();
+  const CHANNELS: { Icon: typeof ChatIcon; t: string; d: string; v: string; href?: string }[] = [
+    { Icon: ChatIcon, t: "WhatsApp", d: "Réponse la plus rapide, de 8 h à 21 h tous les jours", v: displayPhone(settings.whatsapp), href: waLink(WA_HELLO, settings.whatsapp) },
+    { Icon: PhoneIcon, t: "Appel", d: "Du lundi au samedi, de 9 h à 18 h (heure de Nairobi)", v: displayPhone(settings.whatsapp), href: `tel:+${settings.whatsapp}` },
+    { Icon: PinIcon, t: "Nairobi", d: "Sur rendez vous", v: "Nairobi, Kenya" },
+    { Icon: PinIcon, t: "Kinshasa", d: "Sur rendez vous", v: "Kinshasa, RD Congo" },
+  ];
   return (
     <div className="wrap section">
       <div className="section-head center">

@@ -4,18 +4,22 @@
 // yet. Both buttons open a popup that says so and offers a green "Payer
 // manuellement" button. It opens WhatsApp with the order already written
 // (items, prices, total, links, reference) so the customer just presses send.
+// The order is also saved on the server (POST /api/orders, prices re-checked
+// there) so it appears in the admin dashboard and in "Mes commandes".
 // When a gateway is connected, replace the popup body with the real payment.
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { bySlug, money, type Currency, type Product } from "@/lib/catalog";
-import { newOrderId, saveOrder } from "@/lib/orders";
+import { money, productHref, type Currency, type Product } from "@/lib/catalog";
+import { newOrderId } from "@/lib/orders";
 import { waLink } from "@/lib/contact";
+import { useCatalog } from "./CatalogProvider";
 import { CardMarks, MobileMarks, CloseIcon, CheckIcon, CardIcon, PhoneIcon } from "./Icons";
 
 export type Method = "card" | "mobile";
 
-export type PayLine = { name: string; qty: number; unit: number; url?: string; slug?: string };
+/** One order line. slug/size/colour/bundle are what the server uses; name/unit are for display. */
+export type PayLine = { name: string; qty: number; unit: number; url?: string; slug?: string; size?: string; colour?: string; bundle?: boolean };
 export type PayOrder = {
   lines: PayLine[];
   currency: Currency;
@@ -25,16 +29,14 @@ export type PayOrder = {
   customer?: { name?: string; phone?: string; email?: string; address?: string; notes?: string };
 };
 
-export const productUrl = (p: Pick<Product, "slug" | "type">) =>
-  p.type === "physical" ? `/shop/${p.slug}` : p.type === "ebook" ? `/ebooks/${p.slug}` : `/coaching#${p.slug}`;
+export const productUrl = productHref;
 
 /** One order line for a catalogue product (name with size/colour, unit price, link). */
-export function lineFor(slug: string, qty: number, currency: Currency, opts: { size?: string; colour?: string } = {}): PayLine | null {
-  const p = bySlug(slug);
+export function lineFor(p: Product | undefined, qty: number, currency: Currency, opts: { size?: string; colour?: string } = {}): PayLine | null {
   if (!p) return null;
   const extras = [opts.size && `Taille ${opts.size}`, opts.colour].filter(Boolean).join(", ");
   const kind = p.type === "ebook" ? " (ebook)" : p.type === "video" ? " (cours vidéo)" : "";
-  return { slug, name: `${p.name}${kind}${extras ? ` · ${extras}` : ""}`, qty, unit: p.price[currency], url: productUrl(p) };
+  return { slug: p.slug, size: opts.size, colour: opts.colour, name: `${p.name}${kind}${extras ? ` · ${extras}` : ""}`, qty, unit: p.price[currency], url: productHref(p) };
 }
 
 export function orderMessage(o: PayOrder, ref: string, origin: string) {
@@ -99,9 +101,10 @@ function ManualPayModal({ method, order, title, onClose, onOrdered }: {
   const [sent, setSent] = useState(false);
   const [href, setHref] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  const { settings } = useCatalog();
   const money_ = (v: number) => money(v, order.currency);
 
-  useEffect(() => { setHref(waLink(orderMessage(order, ref, window.location.origin))); }, [order, ref]);
+  useEffect(() => { setHref(waLink(orderMessage(order, ref, window.location.origin), settings.whatsapp)); }, [order, ref, settings.whatsapp]);
 
   const close = () => { onClose(); if (sent) onOrdered?.(ref); };
 
@@ -118,7 +121,16 @@ function ManualPayModal({ method, order, title, onClose, onOrdered }: {
   });
 
   const markSent = () => {
-    if (!sent) saveOrder({ id: ref, title, amount: money_(order.total), slugs: order.lines.map((l) => l.slug).filter(Boolean) as string[] });
+    if (!sent) {
+      // keepalive: the request finishes even while WhatsApp takes over the screen.
+      fetch("/api/orders", {
+        method: "POST", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: ref, title, currency: order.currency, withDelivery: order.delivery !== null && order.delivery !== undefined, customer: order.customer ?? {},
+          lines: order.lines.map((l) => ({ slug: l.slug, qty: l.qty, size: l.size, colour: l.colour, bundle: l.bundle })),
+        }),
+      }).catch(() => {});
+    }
     setSent(true);
   };
 

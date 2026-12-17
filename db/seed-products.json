@@ -1,0 +1,909 @@
+[
+  {
+    "slug": "ivory-ruffle-slip-dress",
+    "type": "physical",
+    "name": "Robe nuisette ivoire à volants",
+    "category": "Robes",
+    "short": "Robe nuisette légère en coton, encolure à volants.",
+    "description": "En voile de coton respirant, encolure en V à volants et coupe droite ample. Assez légère pour les après midis à Mombasa, assez élégante pour un dîner à Nairobi.",
+    "details": [
+      "100 % voile de coton",
+      "Encolure en V à volants",
+      "Longueur midi, coupe ample",
+      "Lavage à la main à froid"
+    ],
+    "price_usd": 52,
+    "was_usd": 65,
+    "images": [
+      "/products/dress-ivory.webp",
+      "/products/dress-ivory-2.webp"
+    ],
+    "colours": [
+      "Ivoire"
+    ],
+    "sizes": [
+      {
+        "size": "XS",
+        "stock": 3
+      },
+      {
+        "size": "S",
+        "stock": 5
+      },
+      {
+        "size": "M",
+        "stock": 6
+      },
+      {
+        "size": "L",
+        "stock": 4
+      },
+      {
+        "size": "XL",
+        "stock": 2
+      }
+    ],
+    "stock": null,
+    "badge": "-20%",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 0
+  },
+  {
+    "slug": "magenta-bow-gown",
+    "type": "physical",
+    "name": "Robe de soirée magenta à grand nœud",
+    "category": "Robes",
+    "short": "Robe sculptée en taffetas, ornée d'un grand nœud.",
+    "description": "Une pièce du soir qu'on n'oublie pas. Taffetas structuré, bustier croisé dos nu et grand nœud à la taille.",
+    "details": [
+      "Taffetas polyester, doublure satin",
+      "Bustier croisé dos nu",
+      "Fermeture invisible au dos",
+      "Nettoyage à sec uniquement"
+    ],
+    "price_usd": 112,
+    "was_usd": null,
+    "images": [
+      "/products/dress-magenta-bow.webp"
+    ],
+    "colours": [
+      "Magenta"
+    ],
+    "sizes": [
+      {
+        "size": "XS",
+        "stock": 1
+      },
+      {
+        "size": "S",
+        "stock": 2
+      },
+      {
+        "size": "M",
+        "stock": 3
+      },
+      {
+        "size": "L",
+        "stock": 2
+      },
+      {
+        "size": "XL",
+        "stock": 0
+      }
+    ],
+    "stock": null,
+    "badge": "Édition limitée",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 1
+  },
+  {
+    "slug": "fuchsia-puff-sleeve-midi",
+    "type": "physical",
+    "name": "Robe midi fuchsia à manches bouffantes",
+    "category": "Robes",
+    "short": "Décolleté cœur, manches bouffantes et jupe boutonnée.",
+    "description": "Une robe midi romantique : décolleté cœur, manches bouffantes froncées et buste ajusté qui s'ouvre sur une jupe boutonnée.",
+    "details": [
+      "Crêpe stretch",
+      "Décolleté cœur",
+      "Vrais boutons devant",
+      "Lavage machine délicat"
+    ],
+    "price_usd": 61,
+    "was_usd": null,
+    "images": [
+      "/products/dress-fuchsia-puff.webp"
+    ],
+    "colours": [
+      "Fuchsia"
+    ],
+    "sizes": [
+      {
+        "size": "XS",
+        "stock": 2
+      },
+      {
+        "size": "S",
+        "stock": 4
+      },
+      {
+        "size": "M",
+        "stock": 5
+      },
+      {
+        "size": "L",
+        "stock": 3
+      },
+      {
+        "size": "XL",
+        "stock": 1
+      }
+    ],
+    "stock": null,
+    "badge": "Nouveau",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 2
+  },
+  {
+    "slug": "lemon-halter-mini",
+    "type": "physical",
+    "name": "Mini robe citron dos nu",
+    "category": "Robes",
+    "short": "Mini robe en mousseline plissée, col noué dos nu.",
+    "description": "Le soleil en robe. Mousseline plissée fluide, col dos nu noué derrière et taille empire flatteuse.",
+    "details": [
+      "Mousseline plissée, entièrement doublée",
+      "Col dos nu, noué au dos",
+      "Longueur mini",
+      "Lavage à la main à froid"
+    ],
+    "price_usd": 45,
+    "was_usd": null,
+    "images": [
+      "/products/dress-lemon-halter.webp"
+    ],
+    "colours": [
+      "Citron"
+    ],
+    "sizes": [
+      {
+        "size": "XS",
+        "stock": 2
+      },
+      {
+        "size": "S",
+        "stock": 3
+      },
+      {
+        "size": "M",
+        "stock": 4
+      },
+      {
+        "size": "L",
+        "stock": 3
+      },
+      {
+        "size": "XL",
+        "stock": 2
+      }
+    ],
+    "stock": null,
+    "badge": "Tendance",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 3
+  },
+  {
+    "slug": "olive-leather-toe-slide",
+    "type": "physical",
+    "name": "Sandale en cuir olive à anneau",
+    "category": "Sandales",
+    "short": "Cuir grainé olive avec anneau croisé crème.",
+    "description": "Dessus en cuir grainé fini main avec anneau croisé, semelle intérieure en cuir rembourrée et semelle en caoutchouc cousue.",
+    "details": [
+      "Dessus en cuir véritable",
+      "Semelle intérieure rembourrée",
+      "Semelle caoutchouc cousue",
+      "Taille normalement"
+    ],
+    "price_usd": 32,
+    "was_usd": null,
+    "images": [
+      "/products/slide-olive.webp"
+    ],
+    "colours": [
+      "Olive / Crème"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 3
+      },
+      {
+        "size": "38",
+        "stock": 5
+      },
+      {
+        "size": "39",
+        "stock": 6
+      },
+      {
+        "size": "40",
+        "stock": 4
+      },
+      {
+        "size": "41",
+        "stock": 3
+      },
+      {
+        "size": "42",
+        "stock": 2
+      }
+    ],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 4
+  },
+  {
+    "slug": "mint-cloud-flip-flop",
+    "type": "physical",
+    "name": "Tong nuage menthe",
+    "category": "Sandales",
+    "short": "Tong en mousse ultra légère pour la piscine, la plage et la maison.",
+    "description": "Semelle en mousse EVA douce, assise galbée et brides menthe. Imperméable, séchage rapide et incroyablement légère.",
+    "details": [
+      "Semelle en mousse EVA",
+      "Imperméable",
+      "Assise galbée",
+      "Tailles unisexes"
+    ],
+    "price_usd": 9,
+    "was_usd": null,
+    "images": [
+      "/products/flipflop-mint.webp"
+    ],
+    "colours": [
+      "Blanc / Menthe"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 8
+      },
+      {
+        "size": "38",
+        "stock": 9
+      },
+      {
+        "size": "39",
+        "stock": 10
+      },
+      {
+        "size": "40",
+        "stock": 9
+      },
+      {
+        "size": "41",
+        "stock": 7
+      },
+      {
+        "size": "42",
+        "stock": 6
+      }
+    ],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 5
+  },
+  {
+    "slug": "maasai-rainbow-bead-sandal",
+    "type": "physical",
+    "name": "Sandale maasaï perles arc en ciel",
+    "category": "Sandales",
+    "short": "Sandale en cuir noir, motif arc en ciel perlé à la main.",
+    "description": "Fabriquée par des artisans maasaï : brides en cuir noir ornées de perles de verre cousues à la main. Chaque paire est unique.",
+    "details": [
+      "Cuir véritable",
+      "Perles de verre cousues main",
+      "Fait main au Kenya",
+      "Semelle en pneu recyclé"
+    ],
+    "price_usd": 22,
+    "was_usd": null,
+    "images": [
+      "/samples/p1.webp",
+      "/samples/look3.webp"
+    ],
+    "colours": [
+      "Noir / Arc en ciel"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 2
+      },
+      {
+        "size": "38",
+        "stock": 4
+      },
+      {
+        "size": "39",
+        "stock": 5
+      },
+      {
+        "size": "40",
+        "stock": 4
+      },
+      {
+        "size": "41",
+        "stock": 2
+      },
+      {
+        "size": "42",
+        "stock": 1
+      }
+    ],
+    "stock": null,
+    "badge": "Fait main",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 6
+  },
+  {
+    "slug": "maasai-zigzag-thong",
+    "type": "physical",
+    "name": "Tong maasaï zigzag",
+    "category": "Sandales",
+    "short": "Perles bleues, rouges et jaunes éclatantes sur cuir fauve.",
+    "description": "Large dessus perlé au zigzag maasaï classique. Semelle en cuir fauve qui s'assouplit et épouse votre pied.",
+    "details": [
+      "Semelle en cuir fauve",
+      "Dessus entièrement perlé",
+      "Fait main au Kenya",
+      "Taille normalement"
+    ],
+    "price_usd": 25,
+    "was_usd": null,
+    "images": [
+      "/samples/p2.webp",
+      "/samples/look2.webp"
+    ],
+    "colours": [
+      "Bleu / Rouge"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 1
+      },
+      {
+        "size": "38",
+        "stock": 2
+      },
+      {
+        "size": "39",
+        "stock": 1
+      },
+      {
+        "size": "40",
+        "stock": 2
+      },
+      {
+        "size": "41",
+        "stock": 1
+      },
+      {
+        "size": "42",
+        "stock": 0
+      }
+    ],
+    "stock": null,
+    "badge": "Derniers articles",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 7
+  },
+  {
+    "slug": "maasai-bead-band-slide",
+    "type": "physical",
+    "name": "Sandale maasaï à bande perlée",
+    "category": "Sandales",
+    "short": "Sandale noire épurée avec une fine bande de perles.",
+    "description": "Sandale en cuir minimaliste avec une fine bande perlée à la main. Facile à porter tous les jours.",
+    "details": [
+      "Cuir véritable",
+      "Fine bande perlée",
+      "Fait main au Kenya",
+      "Semelle caoutchouc"
+    ],
+    "price_usd": 19,
+    "was_usd": null,
+    "images": [
+      "/samples/p3.webp",
+      "/samples/p1.webp"
+    ],
+    "colours": [
+      "Noir"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 4
+      },
+      {
+        "size": "38",
+        "stock": 6
+      },
+      {
+        "size": "39",
+        "stock": 7
+      },
+      {
+        "size": "40",
+        "stock": 6
+      },
+      {
+        "size": "41",
+        "stock": 4
+      },
+      {
+        "size": "42",
+        "stock": 3
+      }
+    ],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 8
+  },
+  {
+    "slug": "maasai-market-collection",
+    "type": "physical",
+    "name": "Tong perlée du marché maasaï",
+    "category": "Sandales",
+    "short": "Semelle légère et entre doigts richement perlé.",
+    "description": "La préférée du marché. Semelle confortable et entre doigts richement perlé, en plusieurs coloris.",
+    "details": [
+      "Semelle caoutchouc",
+      "Entre doigts perlé",
+      "Fait main au Kenya",
+      "Coloris variés"
+    ],
+    "price_usd": 14,
+    "was_usd": null,
+    "images": [
+      "/samples/p4.webp",
+      "/samples/look1.webp"
+    ],
+    "colours": [
+      "Rose",
+      "Violet",
+      "Vert"
+    ],
+    "sizes": [
+      {
+        "size": "37",
+        "stock": 5
+      },
+      {
+        "size": "38",
+        "stock": 6
+      },
+      {
+        "size": "39",
+        "stock": 8
+      },
+      {
+        "size": "40",
+        "stock": 7
+      },
+      {
+        "size": "41",
+        "stock": 5
+      },
+      {
+        "size": "42",
+        "stock": 3
+      }
+    ],
+    "stock": null,
+    "badge": "Nouveau",
+    "pages": null,
+    "cover": null,
+    "minutes": null,
+    "level": null,
+    "chapters": [],
+    "thumb": null,
+    "position": 9
+  },
+  {
+    "slug": "start-selling-online",
+    "type": "video",
+    "name": "Commencer à vendre en ligne",
+    "category": null,
+    "short": "Ouvrez votre boutique en ligne en 7 jours avec WhatsApp, Instagram et TikTok.",
+    "description": "Créez votre catalogue WhatsApp Business, photographiez vos produits avec votre téléphone et concluez vos premières ventes en ligne.",
+    "details": [],
+    "price_usd": 27,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": 48,
+    "level": "Débutant",
+    "chapters": [
+      "Choisir quoi vendre",
+      "Photos produits au téléphone",
+      "Catalogue WhatsApp Business",
+      "Encaisser avec M-Pesa",
+      "Vos 10 premières commandes"
+    ],
+    "thumb": "/thumbs/vendre.jpg",
+    "position": 10
+  },
+  {
+    "slug": "how-to-market",
+    "type": "video",
+    "name": "Promouvoir vos produits",
+    "category": null,
+    "short": "Contenu, publicité et bouche à oreille qui vous amènent des acheteurs.",
+    "description": "Construisez un plan de contenu, lancez votre première pub pour moins de 1 000 KES et transformez vos clients en ambassadeurs.",
+    "details": [],
+    "price_usd": 31,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": 56,
+    "level": "Intermédiaire",
+    "chapters": [
+      "Connaître votre acheteur",
+      "Du contenu qui vend",
+      "Votre première pub payante",
+      "Influenceurs à petit budget",
+      "Parrainage et avis"
+    ],
+    "thumb": "/thumbs/marketing.jpg",
+    "position": 11
+  },
+  {
+    "slug": "how-to-start-a-business",
+    "type": "video",
+    "name": "Créer votre entreprise",
+    "category": null,
+    "short": "De l'idée à une entreprise enregistrée, bien tarifée et rentable.",
+    "description": "Testez votre idée auprès de vrais acheteurs, enregistrez votre entreprise au Kenya, fixez un prix rentable et tenez une comptabilité simple.",
+    "details": [],
+    "price_usd": 35,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": "Le plus complet",
+    "pages": null,
+    "cover": null,
+    "minutes": 72,
+    "level": "Débutant",
+    "chapters": [
+      "Trouver une idée rentable",
+      "Tester la demande en une semaine",
+      "S'enregistrer au Kenya",
+      "Fixer un prix rentable",
+      "Comptabilité simple"
+    ],
+    "thumb": "/thumbs/business.jpg",
+    "position": 12
+  },
+  {
+    "slug": "how-to-buy-from-bangladesh",
+    "type": "video",
+    "name": "Acheter au Bangladesh",
+    "category": null,
+    "short": "Achetez vos vêtements directement aux usines de Dacca et expédiez au Kenya.",
+    "description": "Trouvez des fournisseurs fiables, négociez les quantités minimales, contrôlez la qualité, payez en sécurité et dédouanez au Kenya.",
+    "details": [],
+    "price_usd": 42,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": "Nouveau",
+    "pages": null,
+    "cover": null,
+    "minutes": 64,
+    "level": "Avancé",
+    "chapters": [
+      "Trouver des fournisseurs vérifiés",
+      "Négocier prix et quantités",
+      "Échantillons et contrôle qualité",
+      "Payer en sécurité",
+      "Expédition et douane au Kenya"
+    ],
+    "thumb": "/thumbs/payer.jpg",
+    "position": 13
+  },
+  {
+    "slug": "how-to-import-from-china",
+    "type": "video",
+    "name": "Importer de Chine",
+    "category": null,
+    "short": "Alibaba, 1688, agents et fret maritime expliqués pas à pas.",
+    "description": "Utilisez Alibaba et 1688 en confiance, travaillez avec des agents et choisissez entre fret aérien et maritime vers Mombasa.",
+    "details": [],
+    "price_usd": 42,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": null,
+    "cover": null,
+    "minutes": 58,
+    "level": "Intermédiaire",
+    "chapters": [
+      "Alibaba ou 1688",
+      "Vérifier les fournisseurs",
+      "Travailler avec des agents",
+      "Fret aérien ou maritime",
+      "Calculer le coût de revient"
+    ],
+    "thumb": "/thumbs/chine.jpg",
+    "position": 14
+  },
+  {
+    "slug": "from-idea-to-first-sale",
+    "type": "ebook",
+    "name": "De l'idée à la première vente",
+    "category": null,
+    "short": "Testez votre idée auprès de vrais acheteurs avant de dépenser.",
+    "description": "Un guide pratique pour vérifier la demande, faire une première offre et être payé.",
+    "details": [],
+    "price_usd": 12,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": 84,
+    "cover": {
+      "bg": "#111111",
+      "fg": "#ffffff",
+      "accent": "#e4318c"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Trouver une idée qui répond à un vrai besoin",
+      "Tester la demande sans dépenser",
+      "Construire une première offre simple",
+      "Fixer un prix de lancement",
+      "Encaisser vos premiers paiements",
+      "Transformer vos premiers clients en ambassadeurs"
+    ],
+    "thumb": "/books/premiere-vente.jpg",
+    "position": 15
+  },
+  {
+    "slug": "selling-on-whatsapp",
+    "type": "ebook",
+    "name": "Vendre sur WhatsApp",
+    "category": null,
+    "short": "Catalogues, statuts et réponses qui concluent des ventes.",
+    "description": "Faites de l'appli que vos clients utilisent déjà votre boutique.",
+    "details": [],
+    "price_usd": 9,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": "Nouveau",
+    "pages": 62,
+    "cover": {
+      "bg": "#e4318c",
+      "fg": "#ffffff",
+      "accent": "#111111"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Configurer WhatsApp Business",
+      "Créer un catalogue qui donne envie",
+      "Utiliser les statuts pour vendre",
+      "Répondre vite et conclure",
+      "Relancer sans déranger",
+      "Organiser vos commandes et paiements"
+    ],
+    "thumb": "/books/whatsapp.jpg",
+    "position": 16
+  },
+  {
+    "slug": "the-bangladesh-sourcing-guide",
+    "type": "ebook",
+    "name": "Le guide d'achat au Bangladesh",
+    "category": null,
+    "short": "Listes de fournisseurs, prix de référence et checklists d'expédition.",
+    "description": "Tout pour passer votre première commande de vêtements à Dacca en confiance.",
+    "details": [],
+    "price_usd": 19,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": 112,
+    "cover": {
+      "bg": "#f6f6f7",
+      "fg": "#111111",
+      "accent": "#e4318c"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Pourquoi acheter au Bangladesh",
+      "Trouver et vérifier des fournisseurs",
+      "Négocier prix et quantités minimales",
+      "Échantillons et contrôle qualité",
+      "Payer en toute sécurité",
+      "Expédition, douane et coût de revient"
+    ],
+    "thumb": "/books/bangladesh.jpg",
+    "position": 17
+  },
+  {
+    "slug": "pricing-without-fear",
+    "type": "ebook",
+    "name": "Fixer ses prix sans peur",
+    "category": null,
+    "short": "Trouvez un prix qui couvre vos coûts et vous rémunère.",
+    "description": "Coûts, marges et comment annoncer votre prix avec assurance.",
+    "details": [],
+    "price_usd": 9,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": 56,
+    "cover": {
+      "bg": "#2b2b2b",
+      "fg": "#ffffff",
+      "accent": "#ff4fa3"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Calculer tous vos coûts",
+      "Choisir votre marge",
+      "Se comparer à la concurrence",
+      "Annoncer votre prix avec assurance",
+      "Gérer les demandes de réduction"
+    ],
+    "thumb": "/books/prix.jpg",
+    "position": 18
+  },
+  {
+    "slug": "marketing-on-a-shoestring",
+    "type": "ebook",
+    "name": "Le marketing à petit budget",
+    "category": null,
+    "short": "50 façons peu coûteuses de faire connaître votre marque.",
+    "description": "Idées de contenu, scripts de collaboration et modèles de pubs pour petits budgets.",
+    "details": [],
+    "price_usd": 12,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": 74,
+    "cover": {
+      "bg": "#ffd6ea",
+      "fg": "#111111",
+      "accent": "#b0145f"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Définir votre client idéal",
+      "50 idées de contenu gratuites",
+      "Collaborer avec d’autres marques",
+      "Lancer une pub avec un petit budget",
+      "Mesurer ce qui marche"
+    ],
+    "thumb": "/books/marketing.jpg",
+    "position": 19
+  },
+  {
+    "slug": "simple-books-small-shops",
+    "type": "ebook",
+    "name": "La comptabilité simple des petites boutiques",
+    "category": null,
+    "short": "Suivez chaque shilling dans un carnet ou une feuille.",
+    "description": "La comptabilité sans jargon.",
+    "details": [],
+    "price_usd": 8,
+    "was_usd": null,
+    "images": [],
+    "colours": [],
+    "sizes": [],
+    "stock": null,
+    "badge": null,
+    "pages": 48,
+    "cover": {
+      "bg": "#b0145f",
+      "fg": "#ffffff",
+      "accent": "#ffd6ea"
+    },
+    "minutes": null,
+    "level": null,
+    "chapters": [
+      "Séparer argent perso et argent du business",
+      "Noter chaque vente et chaque dépense",
+      "Suivre votre stock",
+      "Calculer votre bénéfice du mois",
+      "Préparer l’avenir de votre boutique"
+    ],
+    "thumb": "/books/comptabilite.jpg",
+    "position": 20
+  }
+]

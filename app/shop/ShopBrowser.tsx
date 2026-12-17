@@ -2,18 +2,20 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { shopProducts, type Category } from "@/lib/catalog";
+import { type Category } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { matchesProduct } from "@/lib/search";
 import { ProductCard } from "@/components/ProductCard";
 import { useCart } from "@/components/CartProvider";
 import { SearchIcon, CloseIcon } from "@/components/Icons";
 
-const CATS: ("All" | Category)[] = ["All", "Robes", "Sandales"];
-type Sort = "featured" | "low" | "high" | "rating";
+type Sort = "featured" | "low" | "high";
 
 export function ShopBrowser() {
   const params = useSearchParams();
   const { currency } = useCart();
+  const { shopProducts } = useCatalog();
+  const CATS: ("All" | Category)[] = ["All", ...Array.from(new Set(shopProducts.map((p) => p.category).filter(Boolean) as string[]))];
   const [q, setQ] = useState(params.get("q") ?? "");
   const [cat, setCat] = useState<"All" | Category>((params.get("c") as Category) || "All");
   const [sort, setSort] = useState<Sort>("featured");
@@ -24,7 +26,6 @@ export function ShopBrowser() {
     const out = shopProducts.filter((p) => (cat === "All" || p.category === cat) && (!q.trim() || matchesProduct(p, q)));
     if (sort === "low") out.sort((a, b) => a.price[currency] - b.price[currency]);
     if (sort === "high") out.sort((a, b) => b.price[currency] - a.price[currency]);
-    if (sort === "rating") out.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
     return out;
   }, [q, cat, sort, currency]);
 
@@ -51,7 +52,6 @@ export function ShopBrowser() {
               <option value="featured">En vedette</option>
               <option value="low">Prix croissant</option>
               <option value="high">Prix décroissant</option>
-              <option value="rating">Mieux notés</option>
             </select>
           </label>
         </div>

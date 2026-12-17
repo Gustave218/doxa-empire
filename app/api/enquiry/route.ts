@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
+import { q } from "@/lib/server/db";
 
-// Simple in-memory rate limit (per server instance). Phase 3 moves this to the
-// database and adds email notifications to the client.
+// Travel / student requests: saved in the database, listed in /admin (Demandes).
+// Simple in-memory rate limit (one server process).
 const hits = new Map<string, number[]>();
 const LIMIT = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "local";
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
   if (recent.length >= LIMIT) return NextResponse.json({ error: "Too many requests" }, { status: 429 });
@@ -29,6 +30,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing fields" }, { status: 422 });
   }
 
-  console.log("[enquiry]", JSON.stringify(enquiry));
+  try {
+    await q("INSERT INTO enquiries (data) VALUES ($1)", [JSON.stringify(enquiry)]);
+  } catch (e) {
+    console.error("[enquiry] not saved:", (e as Error).message, JSON.stringify(enquiry));
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
   return NextResponse.json({ ok: true });
 }

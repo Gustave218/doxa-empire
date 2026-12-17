@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useCart } from "./CartProvider";
-import { bySlug, money, productHref } from "@/lib/catalog";
+import { money, productHref } from "@/lib/catalog";
+import { useCatalog } from "./CatalogProvider";
 import { MinusIcon, PlusIcon, TrashIcon, PlayIcon, BookIcon } from "./Icons";
 
 export function CartLines({ compact = false }: { compact?: boolean }) {
   const { lines, currency, setQty, remove } = useCart();
+  const { bySlug } = useCatalog();
   return (
     <ul className={`lines ${compact ? "compact" : ""}`}>
       {lines.map((l, i) => {

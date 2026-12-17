@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ebooks, bySlug } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
 import { EbookCover } from "@/components/Learn";
 import { EbookBuy } from "./EbookBuy";
 
-export function generateStaticParams() {
-  return ebooks.map((p) => ({ slug: p.slug }));
-}
-export const dynamicParams = false;
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const p = bySlug((await params).slug);
+  const p = (await getCatalog()).bySlug((await params).slug);
   return p ? { title: p.name, description: p.short, openGraph: { images: p.thumb ? [p.thumb] : [] } } : {};
 }
 
 export default async function EbookPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { bySlug, ebooks } = await getCatalog();
   const p = bySlug((await params).slug);
   if (!p || p.type !== "ebook") notFound();
   const more = ebooks.filter((e) => e.slug !== p.slug).slice(0, 3);

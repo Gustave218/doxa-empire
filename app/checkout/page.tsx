@@ -11,12 +11,14 @@ import { PayButtons, lineFor, type PayLine, type PayOrder } from "@/components/P
 import { CountrySelect } from "@/components/CountrySelect";
 import { ChatIcon } from "@/components/Icons";
 import { waLink } from "@/lib/contact";
+import { useCatalog } from "@/components/CatalogProvider";
 
 export default function CheckoutPage() {
   const { lines, subtotal, delivery, total, currency, hasPhysical, clear, ready } = useCart();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paid, setPaid] = useState<string | null>(null);
   const auth = useAuth();
+  const { bySlug, settings } = useCatalog();
   const router = useRouter();
   const mustLogin = auth.configured && auth.ready && !auth.user;
   useEffect(() => { if (mustLogin && !paid) router.replace("/connexion?next=/checkout"); }, [mustLogin, paid, router]);
@@ -45,7 +47,7 @@ export default function CheckoutPage() {
         <p className="eyebrow">Commande envoyée · {paid}</p>
         <h1 className="serif h1">Merci. Asante sana.</h1>
         <p className="lede">Votre commande a été envoyée sur WhatsApp. Nous vous répondons rapidement avec les détails du paiement et de la livraison.</p>
-        <p className="muted small">Vous n’avez pas envoyé le message ? <a className="link" href={waLink(`Bonjour Doxa Empire, je reviens pour ma commande ${paid}.`)} target="_blank" rel="noopener noreferrer">Écrivez-nous sur WhatsApp</a></p>
+        <p className="muted small">Vous n’avez pas envoyé le message ? <a className="link" href={waLink(`Bonjour Doxa Empire, je reviens pour ma commande ${paid}.`, settings.whatsapp)} target="_blank" rel="noopener noreferrer">Écrivez-nous sur WhatsApp</a></p>
         <div className="cta-row center-row">
           <Link href="/commandes" className="btn btn-outline">Mes commandes</Link>
           <Link href="/shop" className="btn">Continuer mes achats</Link>
@@ -72,7 +74,7 @@ export default function CheckoutPage() {
     const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
     const address = [d.street, d.city, d.country].map((x) => x?.trim()).filter(Boolean).join(", ");
     return {
-      lines: lines.map((l) => lineFor(l.slug, l.qty, currency, { size: l.size, colour: l.colour })).filter(Boolean) as PayLine[],
+      lines: lines.map((l) => lineFor(bySlug(l.slug), l.qty, currency, { size: l.size, colour: l.colour })).filter(Boolean) as PayLine[],
       currency, total, delivery: hasPhysical ? delivery : undefined,
       customer: { name: d.name?.trim(), phone: d.phone?.trim(), email: d.email?.trim(), address: hasPhysical ? address : undefined, notes: d.notes?.trim() },
     };
@@ -91,7 +93,7 @@ export default function CheckoutPage() {
             <div className="field"><label htmlFor="k-name">Nom complet</label><input id="k-name" name="name" autoComplete="name" defaultValue={auth.user?.name} aria-invalid={!!errors.name} />{err("name")}</div>
             <div className="two">
               <div className="field"><label htmlFor="k-email">Email</label><input id="k-email" name="email" type="email" autoComplete="email" defaultValue={auth.user?.email} aria-invalid={!!errors.email} />{err("email")}</div>
-              <div className="field"><label htmlFor="k-phone">Téléphone / WhatsApp</label><input id="k-phone" name="phone" type="tel" autoComplete="tel" defaultValue={auth.user?.phone} placeholder="+254 7…" aria-invalid={!!errors.phone} />{err("phone")}</div>
+              <div className="field"><label htmlFor="k-phone">Téléphone / WhatsApp</label><input id="k-phone" name="phone" type="tel" autoComplete="tel" defaultValue={auth.user?.phone ?? ""} placeholder="+254 7…" aria-invalid={!!errors.phone} />{err("phone")}</div>
             </div>
           </fieldset>
 

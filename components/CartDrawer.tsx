@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { useCart } from "./CartProvider";
 import { CartLines } from "./CartLines";
 import { CloseIcon, BagIcon } from "./Icons";
-import { money, FREE_DELIVERY_FROM } from "@/lib/catalog";
+import { money } from "@/lib/catalog";
+import { useCatalog } from "./CatalogProvider";
 
 export function CartDrawer() {
   const { open, setOpen, lines, subtotal, currency, count, hasPhysical } = useCart();
@@ -20,7 +21,8 @@ export function CartDrawer() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
-  const freeAt = FREE_DELIVERY_FROM[currency];
+  const { freeFrom } = useCatalog();
+  const freeAt = freeFrom[currency];
   const left = Math.max(0, freeAt - subtotal);
 
   return (

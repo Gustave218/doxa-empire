@@ -27,13 +27,14 @@ export default function ComptePage() {
         <p className="muted">{user.email}</p>
         <form onSubmit={onSave} className="auth-form">
           <div className="field"><label htmlFor="c-name">Nom complet</label><input id="c-name" name="name" defaultValue={user.name} autoComplete="name" /></div>
-          <div className="field"><label htmlFor="c-phone">Téléphone / WhatsApp</label><input id="c-phone" name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" placeholder="+254 7…" /></div>
+          <div className="field"><label htmlFor="c-phone">Téléphone / WhatsApp</label><input id="c-phone" name="phone" type="tel" defaultValue={user.phone ?? ""} autoComplete="tel" placeholder="+254 7…" /></div>
           {msg && <p className="success-note" role="status">{msg}</p>}
           <button className="btn btn-block" disabled={!configured}>Enregistrer</button>
         </form>
+        {user.isAdmin && <Link href="/admin" className="btn btn-outline btn-block">Tableau de bord admin</Link>}
         <div className="row-between auth-links">
           <Link href="/commandes" className="link">Mes commandes / abonnements</Link>
-          <button className="link" onClick={() => { signOut(); router.push("/"); }}>Se déconnecter</button>
+          <button className="link" onClick={async () => { await signOut(); router.push("/"); router.refresh(); }}>Se déconnecter</button>
         </div>
       </div>
     </div>

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useCart } from "@/components/CartProvider";
 import { CartLines } from "@/components/CartLines";
-import { money, shopProducts } from "@/lib/catalog";
+import { money } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { BagIcon, CardMarks, MobileMarks, LockIcon } from "@/components/Icons";
 
 export default function CartPage() {
   const { lines, subtotal, delivery, total, currency, count, clear, hasPhysical, ready } = useCart();
+  const { shopProducts } = useCatalog();
   const suggest = shopProducts.filter((p) => !lines.some((l) => l.slug === p.slug)).slice(0, 4);
 
   return (

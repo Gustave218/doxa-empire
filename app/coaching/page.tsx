@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { videos } from "@/lib/catalog";
+import { getCatalog } from "@/lib/server/catalog";
 import { VideoCard, HeroPlayer } from "@/components/Learn";
 import { Bundle } from "./Bundle";
 import { VideoIcon, LockIcon, CheckIcon } from "@/components/Icons";
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
   description: "Coaching vidéo pour vendre en ligne, faire du marketing, créer son entreprise et acheter au Bangladesh et en Chine.",
 };
 
-export default function CoachingPage() {
+export default async function CoachingPage() {
+  const { videos } = await getCatalog();
   const totalMin = videos.reduce((n, v) => n + (v.minutes ?? 0), 0);
   return (
     <div className="cinema">
@@ -25,7 +26,7 @@ export default function CoachingPage() {
               <li><strong>{videos.reduce((n, v) => n + (v.chapters?.length ?? 0), 0)}</strong><span>leçons</span></li>
             </ul>
           </div>
-          <HeroPlayer p={videos[0]} />
+          {videos[0] && <HeroPlayer p={videos[0]} />}
         </div>
       </section>
 

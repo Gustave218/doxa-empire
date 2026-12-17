@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { bySlug, formatPrice, money } from "@/lib/catalog";
+import { formatPrice, money } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { useCart } from "@/components/CartProvider";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, StarIcon, TruckIcon, ReturnIcon, ShieldIcon } from "@/components/Icons";
 import { PayButtons, lineFor } from "@/components/Pay";
 
 export function ProductDetail({ slug }: { slug: string }) {
+  const { bySlug } = useCatalog();
   const p = bySlug(slug)!;
   const { add, currency } = useCart();
   const router = useRouter();
@@ -17,11 +19,12 @@ export function ProductDetail({ slug }: { slug: string }) {
   const [qty, setQty] = useState(1);
   const [err, setErr] = useState("");
   const [added, setAdded] = useState(false);
-  const stockFor = p.sizes?.find((s) => s.stock > 0 && s.size === size)?.stock ?? 10;
-  const soldOut = p.sizes?.every((s) => s.stock === 0);
+  // Stock of the chosen size, or of the product itself when it has no sizes (undefined = not tracked).
+  const stockFor = p.sizes?.length ? p.sizes.find((s) => s.stock > 0 && s.size === size)?.stock ?? 10 : Math.min(p.stock ?? 10, 10);
+  const soldOut = p.sizes?.length ? p.sizes.every((s) => s.stock === 0) : p.stock === 0;
 
   function check() {
-    if (p.sizes && !size) { setErr("Veuillez choisir une taille."); document.getElementById("sizes")?.focus(); return false; }
+    if (p.sizes?.length && !size) { setErr("Veuillez choisir une taille."); document.getElementById("sizes")?.focus(); return false; }
     setErr(""); return true;
   }
   function addToBag() {
@@ -74,7 +77,7 @@ export function ProductDetail({ slug }: { slug: string }) {
           </div>
         )}
 
-        {p.sizes && (
+        {!!p.sizes?.length && (
           <div className="opt">
             <p className="opt-label">Taille{size && <> : <strong>{size}</strong></>}</p>
             <div className="opt-row" id="sizes" tabIndex={-1} role="radiogroup" aria-label="Taille" aria-invalid={!!err}>
@@ -90,6 +93,8 @@ export function ProductDetail({ slug }: { slug: string }) {
           </div>
         )}
 
+        {!p.sizes?.length && p.stock !== undefined && p.stock > 0 && p.stock <= 3 && <p className="low">Plus que {p.stock} en stock</p>}
+
         <div className="buy-row">
           <div className="qty big" role="group" aria-label="Quantité">
             <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Diminuer la quantité"><MinusIcon /></button>
@@ -104,7 +109,7 @@ export function ProductDetail({ slug }: { slug: string }) {
         <div className="express">
           <p className="opt-label">Paiement express</p>
           <PayButtons
-            order={() => ({ lines: [lineFor(slug, qty, currency, { size, colour })!], currency, total: p.price[currency] * qty, delivery: null })}
+            order={() => ({ lines: [lineFor(p, qty, currency, { size, colour })!], currency, total: p.price[currency] * qty, delivery: null })}
             title={`${p.name}${size ? ` · Taille ${size}` : ""} × ${qty}`}
             onBeforeOpen={check}
             disabled={soldOut}
