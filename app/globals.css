@@ -468,8 +468,22 @@ em { font-style: normal; }
 .quote blockquote { margin: 0; font-size: 18px; line-height: 1.5; font-weight: 500; }
 .quote figcaption { font-size: 13.5px; color: var(--muted); }
 .stars { color: #f5a524; display: flex; gap: 2px; }
-.pay-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); }
-.pay-strip-marks { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Payment block on the home page */
+.pay-strip { display: grid; gap: 22px; padding: 26px 24px; border-radius: calc(var(--r) + 8px);
+  background: linear-gradient(135deg, #fff 0%, #fff5fa 55%, #fdeef6 100%); border: 1px solid #f6d5e6; box-shadow: var(--shadow); }
+.pay-strip-head { display: flex; align-items: center; gap: 14px; }
+.pay-strip-head .h3 { margin: 0; }
+.pay-strip-icon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--pink); color: #fff; box-shadow: 0 8px 18px -8px rgba(228,49,140,.7); }
+.pay-strip-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.pay-strip-groups { display: grid; gap: 14px; }
+.pay-group { display: grid; gap: 8px; padding: 14px; background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: var(--r); }
+.pay-group-label { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pay-group .marks { flex-wrap: wrap; gap: 8px; }
+@media (min-width: 760px) {
+  .pay-strip { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 30px 32px; }
+  .pay-strip-groups { grid-template-columns: auto auto; }
+}
 
 /* ---------- Coaching ---------- */
 .learn-hero { background: var(--ink); color: #fff; padding: 72px 0 80px; }

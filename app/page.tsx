@@ -2,7 +2,7 @@ import Link from "next/link";
 import { shopProducts, ebooks } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { EbookCover } from "@/components/Learn";
-import { ArrowIcon, PlayIcon, CapIcon, HomeIcon, SunIcon, StarIcon, CardMarks, MobileMarks } from "@/components/Icons";
+import { ArrowIcon, PlayIcon, CapIcon, HomeIcon, SunIcon, StarIcon, CardMarks, MobileMarks, LockIcon } from "@/components/Icons";
 
 const SERVICES = [
   { href: "/shop", n: "01", t: "Shop", d: "Découvrez nos produits de qualité : robes élégantes, sandales en cuir et sandales maasaï faites main.", img: "/brand/doxa-empire-logo.webp", tone: "c-shop", cta: "Découvrir la sélection" },
@@ -157,9 +157,26 @@ export default function Home() {
       </section>
 
       {/* ---------- Pay strip ---------- */}
-      <section className="wrap section-sm pay-strip">
-        <p className="serif h3">Payez comme vous voulez</p>
-        <div className="pay-strip-marks"><CardMarks height={26} /><MobileMarks height={26} /></div>
+      <section className="wrap section-sm">
+        <div className="pay-strip">
+          <div className="pay-strip-head">
+            <span className="pay-strip-icon"><LockIcon size={20} /></span>
+            <div>
+              <p className="serif h3">Payez comme vous voulez</p>
+              <p className="pay-strip-sub">Carte bancaire ou mobile money. Paiement 100 % sécurisé.</p>
+            </div>
+          </div>
+          <div className="pay-strip-groups">
+            <div className="pay-group">
+              <span className="pay-group-label">Carte bancaire</span>
+              <CardMarks height={28} />
+            </div>
+            <div className="pay-group">
+              <span className="pay-group-label">Mobile money</span>
+              <MobileMarks height={28} />
+            </div>
+          </div>
+        </div>
       </section>
     </>
   );
