@@ -44,7 +44,7 @@ export function Header() {
           <button className="icon-btn nav-toggle" onClick={() => setMenu(true)} aria-label="Ouvrir le menu"><MenuIcon /></button>
           <Link href="/" className={`logo ${styles.logo}`} aria-label="Accueil Doxa Empire">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.logoImage} src="/brand/doxa-business-logo-screenshot.jpg" alt="Doxa Empire" />
+            <img className={styles.logoImage} src="/brand/doxa-empire-logo.webp" alt="Doxa Empire" width={640} height={321} />
           </Link>
           <nav className="nav" aria-label="Principal">
             {NAV.map((n) => (
