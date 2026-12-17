@@ -7,14 +7,15 @@ import { useAuth } from "@/components/AuthProvider";
 import { useCart } from "@/components/CartProvider";
 import { CartLines } from "@/components/CartLines";
 import { money } from "@/lib/catalog";
-import { PayButtons } from "@/components/Pay";
+import { PayButtons, lineFor, type PayLine, type PayOrder } from "@/components/Pay";
 import { CountrySelect } from "@/components/CountrySelect";
-import { ShieldIcon } from "@/components/Icons";
+import { ChatIcon } from "@/components/Icons";
+import { waLink } from "@/lib/contact";
 
 export default function CheckoutPage() {
   const { lines, subtotal, delivery, total, currency, hasPhysical, clear, ready } = useCart();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [paid, setPaid] = useState(false);
+  const [paid, setPaid] = useState<string | null>(null);
   const auth = useAuth();
   const router = useRouter();
   const mustLogin = auth.configured && auth.ready && !auth.user;
@@ -41,11 +42,14 @@ export default function CheckoutPage() {
   if (paid) {
     return (
       <div className="wrap section narrow center">
-        <p className="eyebrow">Commande confirmée</p>
+        <p className="eyebrow">Commande envoyée · {paid}</p>
         <h1 className="serif h1">Merci. Asante sana.</h1>
-        <p className="lede">Nous avons bien reçu votre commande et vous tiendrons informé par email et WhatsApp.</p>
-        <p className="demo-note">Paiement de démonstration : aucun montant débité.</p>
-        <Link href="/shop" className="btn">Continuer mes achats</Link>
+        <p className="lede">Votre commande a été envoyée sur WhatsApp. Nous vous répondons rapidement avec les détails du paiement et de la livraison.</p>
+        <p className="muted small">Vous n’avez pas envoyé le message ? <a className="link" href={waLink(`Bonjour Doxa Empire, je reviens pour ma commande ${paid}.`)} target="_blank" rel="noopener noreferrer">Écrivez-nous sur WhatsApp</a></p>
+        <div className="cta-row center-row">
+          <Link href="/commandes" className="btn btn-outline">Mes commandes</Link>
+          <Link href="/shop" className="btn">Continuer mes achats</Link>
+        </div>
       </div>
     );
   }
@@ -62,11 +66,23 @@ export default function CheckoutPage() {
 
   const err = (k: string) => errors[k] && <span className="error">{errors[k]}</span>;
 
+  // Built when a payment button is pressed, so it includes what was typed in the form.
+  const buildOrder = (): PayOrder => {
+    const form = document.getElementById("details") as HTMLFormElement;
+    const d = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    const address = [d.street, d.city, d.country].map((x) => x?.trim()).filter(Boolean).join(", ");
+    return {
+      lines: lines.map((l) => lineFor(l.slug, l.qty, currency, { size: l.size, colour: l.colour })).filter(Boolean) as PayLine[],
+      currency, total, delivery: hasPhysical ? delivery : undefined,
+      customer: { name: d.name?.trim(), phone: d.phone?.trim(), email: d.email?.trim(), address: hasPhysical ? address : undefined, notes: d.notes?.trim() },
+    };
+  };
+
   return (
     <div className="wrap section-sm">
       <div className="page-head">
         <h1 className="serif h1">Paiement</h1>
-        <p className="muted small"><ShieldIcon size={16} /> Paiement sécurisé et chiffré</p>
+        <p className="muted small"><ChatIcon size={16} /> Paiement manuel via WhatsApp</p>
       </div>
       <div className="cart-layout">
         <form id="details" className="checkout-form" noValidate onSubmit={(e) => e.preventDefault()}>
@@ -93,11 +109,10 @@ export default function CheckoutPage() {
             <legend className="step"><span>{hasPhysical ? 3 : 2}</span> Paiement</legend>
             <p className="muted small">Choisissez comment payer {money(total, currency)}.</p>
             <PayButtons
-              amount={money(total, currency)}
-              slugs={lines.map((l) => l.slug)}
+              order={buildOrder}
               title={`Commande Doxa Empire · ${lines.length} ${lines.length === 1 ? "article" : "articles"}`}
               onBeforeOpen={validate}
-              onPaid={() => setTimeout(() => { clear(); setPaid(true); }, 2200)}
+              onOrdered={(ref) => { clear(); setPaid(ref); window.scrollTo(0, 0); }}
             />
           </fieldset>
         </form>

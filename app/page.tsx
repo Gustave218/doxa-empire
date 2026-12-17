@@ -124,7 +124,7 @@ export default function Home() {
         <Link href="/ebooks" className="duo-card books">
           <p className="eyebrow">Ebooks</p>
           <h2 className="serif h2">Une bibliothèque pour bâtisseurs</h2>
-          <p className="muted">{ebooks.length} guides sur les prix, la vente sur WhatsApp, l’approvisionnement et la comptabilité. Téléchargement immédiat.</p>
+          <p className="muted">{ebooks.length} guides sur les prix, la vente sur WhatsApp, l’approvisionnement et la comptabilité. Envoyés dès la confirmation du paiement.</p>
           <div className="duo-covers">{ebooks.slice(0, 4).map((e) => <EbookCover key={e.slug} p={e} />)}</div>
           <span className="link-arrow">Voir les ebooks</span>
         </Link>
@@ -169,7 +169,7 @@ export default function Home() {
             <span className="pay-strip-icon"><LockIcon size={16} /></span>
             <div>
               <p className="serif h3">Payez comme vous voulez</p>
-              <p className="pay-strip-sub">Carte bancaire ou mobile money. Paiement 100 % sécurisé.</p>
+              <p className="pay-strip-sub">Carte et mobile money bientôt en ligne. En attendant, commandez et payez facilement via WhatsApp.</p>
             </div>
           </div>
           <div className="pay-strip-groups">

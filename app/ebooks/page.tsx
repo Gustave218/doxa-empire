@@ -16,7 +16,7 @@ export default function EbooksPage() {
           <div>
             <p className="eyebrow">Doxa Académie · Bibliothèque</p>
             <h1 className="serif display-xl">Lisez le ce soir.<br /><em>Appliquez le demain.</em></h1>
-            <p className="lede">Six guides courts et sans blabla. Téléchargement immédiat en PDF et ePub après paiement par carte ou mobile money.</p>
+            <p className="lede">Six guides courts et sans blabla. En PDF et ePub, envoyés dès que votre paiement est confirmé.</p>
           </div>
           <div className="cover-stack" aria-hidden>
             <div className="s1"><EbookCover p={b} size="lg" /></div>

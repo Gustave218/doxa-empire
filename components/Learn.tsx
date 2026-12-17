@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./CartProvider";
 import { money, type Product } from "@/lib/catalog";
-import { PayButtons } from "./Pay";
+import { PayButtons, lineFor } from "./Pay";
 import { LockIcon, PlayIcon, CloseIcon, CheckIcon, BagIcon, BookIcon } from "./Icons";
 
 const TONES = [
@@ -13,7 +13,8 @@ const TONES = [
 
 export function VideoCard({ p, index }: { p: Product; index: number }) {
   const { currency, add } = useCart();
-  const [owned, setOwned] = useState(false);
+  // Access is given by the team after the manual (WhatsApp) payment is confirmed.
+  const owned = false;
   const [watch, setWatch] = useState<"preview" | "full" | null>(null);
   const [a, b] = TONES[index % TONES.length];
 
@@ -58,7 +59,7 @@ export function VideoCard({ p, index }: { p: Product; index: number }) {
               <p className="price-lg">{money(p.price[currency], currency)}</p>
               <button className="link small add-link" onClick={() => add({ slug: p.slug, qty: 1 })}><BagIcon size={14} /> Ajouter au panier</button>
             </div>
-            <PayButtons amount={money(p.price[currency], currency)} title={p.name} slugs={[p.slug]} onPaid={() => setOwned(true)} />
+            <PayButtons order={{ lines: [lineFor(p.slug, 1, currency)!], currency, total: p.price[currency] }} title={p.name} />
           </>
         )}
       </div>
@@ -104,7 +105,8 @@ export function EbookCover({ p, size = "md" }: { p: Product; size?: "md" | "lg" 
 
 export function EbookCard({ p }: { p: Product }) {
   const { currency, add } = useCart();
-  const [owned, setOwned] = useState(false);
+  // The ebook is sent by the team after the manual (WhatsApp) payment is confirmed.
+  const owned = false;
   return (
     <article className="ebook" id={p.slug}>
       <Link href={`/ebooks/${p.slug}`} className="ebook-visual" aria-label={p.name}>
@@ -114,7 +116,7 @@ export function EbookCard({ p }: { p: Product }) {
       <div className="ebook-body">
         <h3 className="serif h3"><Link href={`/ebooks/${p.slug}`}>{p.name}</Link></h3>
         <p className="muted">{p.short} {p.description}</p>
-        <p className="ebook-meta"><BookIcon size={16} /> PDF + ePub · {p.pages} pages · Téléchargement immédiat</p>
+        <p className="ebook-meta"><BookIcon size={16} /> PDF + ePub · {p.pages} pages · Envoyé après paiement</p>
         {owned ? (
           <a className="btn btn-block" href="#" onClick={(e) => e.preventDefault()}><CheckIcon size={16} /> Télécharger votre exemplaire</a>
         ) : (
@@ -123,7 +125,7 @@ export function EbookCard({ p }: { p: Product }) {
               <p className="price-lg">{money(p.price[currency], currency)}</p>
               <button className="link small add-link" onClick={() => add({ slug: p.slug, qty: 1 })}><BagIcon size={14} /> Ajouter au panier</button>
             </div>
-            <PayButtons amount={money(p.price[currency], currency)} title={`${p.name} (ebook)`} slugs={[p.slug]} onPaid={() => setOwned(true)} />
+            <PayButtons order={{ lines: [lineFor(p.slug, 1, currency)!], currency, total: p.price[currency] }} title={`${p.name} (ebook)`} />
           </>
         )}
       </div>

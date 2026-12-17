@@ -31,7 +31,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
                 {digital ? (p.type === "video" ? "Cours vidéo" : "Ebook · PDF") : [l.colour, l.size && `Taille ${l.size}`].filter(Boolean).join(" · ")}
               </p>
               <div className="line-actions">
-                {digital ? <span className="small muted">Accès immédiat</span> : (
+                {digital ? <span className="small muted">Envoyé après paiement</span> : (
                   <div className="qty" role="group" aria-label={`Quantité pour ${p.name}`}>
                     <button onClick={() => setQty(i, l.qty - 1)} aria-label="Diminuer la quantité" disabled={l.qty <= 1}><MinusIcon /></button>
                     <span aria-live="polite">{l.qty}</span>

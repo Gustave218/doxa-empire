@@ -25,7 +25,10 @@ export function Bundle() {
           <p className="muted-light small"><s>{money(full, currency)}</s></p>
           <p className="bundle-price serif">{money(price, currency)}</p>
           <p className="muted-light small">Un seul paiement · accès à vie</p>
-          <PayButtons amount={money(price, currency)} title="Pack coaching accès complet" slugs={videos.map((v) => v.slug)} />
+          <PayButtons
+            order={{ lines: [{ name: `Pack coaching accès complet (${videos.length} cours)`, qty: 1, unit: price, url: "/coaching#bundle" }], currency, total: price }}
+            title="Pack coaching accès complet"
+          />
         </div>
       </div>
     </section>

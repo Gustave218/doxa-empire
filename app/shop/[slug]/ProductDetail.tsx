@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { bySlug, formatPrice, money } from "@/lib/catalog";
 import { useCart } from "@/components/CartProvider";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, StarIcon, TruckIcon, ReturnIcon, ShieldIcon } from "@/components/Icons";
-import { PayButtons } from "@/components/Pay";
+import { PayButtons, lineFor } from "@/components/Pay";
 
 export function ProductDetail({ slug }: { slug: string }) {
   const p = bySlug(slug)!;
@@ -104,8 +104,7 @@ export function ProductDetail({ slug }: { slug: string }) {
         <div className="express">
           <p className="opt-label">Paiement express</p>
           <PayButtons
-            amount={money(p.price[currency] * qty, currency)}
-            slugs={[slug]}
+            order={() => ({ lines: [lineFor(slug, qty, currency, { size, colour })!], currency, total: p.price[currency] * qty, delivery: null })}
             title={`${p.name}${size ? ` · Taille ${size}` : ""} × ${qty}`}
             onBeforeOpen={check}
             disabled={soldOut}
@@ -118,7 +117,7 @@ export function ProductDetail({ slug }: { slug: string }) {
         <ul className="assure">
           <li><TruckIcon size={20} /><span><strong>Livraison</strong> Nairobi le jour même avant 13 h · Reste du Kenya 2 à 4 jours</span></li>
           <li><ReturnIcon size={20} /><span><strong>Retours</strong> Échange gratuit sous 14 jours</span></li>
-          <li><ShieldIcon size={20} /><span><strong>Sécurisé</strong> Carte, M-Pesa, Airtel Money, Orange Money</span></li>
+          <li><ShieldIcon size={20} /><span><strong>Paiement</strong> Commande et paiement via WhatsApp (carte et mobile money bientôt en ligne)</span></li>
         </ul>
 
         <details className="acc" open>

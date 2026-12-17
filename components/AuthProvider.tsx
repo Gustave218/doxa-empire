@@ -18,8 +18,14 @@ type Ctx = {
   configured: boolean;
   ready: boolean;
   user: User | null;
+  /** true after opening a "reset password" email link: ask for a new password */
+  recovering: boolean;
+  /** message when an email link was expired or invalid */
+  linkError: string;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (name: string, email: string, password: string) => Promise<string | null>;
+  recover: (email: string) => Promise<string | null>;
+  setPassword: (password: string) => Promise<string | null>;
   google: (next?: string) => void;
   signOut: () => void;
   update: (data: { name?: string; phone?: string }) => Promise<string | null>;
@@ -39,7 +45,10 @@ const toUser = (u: any): User => ({
 
 const fr = (msg: string) => {
   const m = msg.toLowerCase();
+  if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return "Trop de tentatives. Patientez quelques minutes puis réessayez.";
+  if (m.includes("signups not allowed") || m.includes("signup is disabled")) return "Les inscriptions sont momentanément fermées.";
   if (m.includes("invalid login")) return "Email ou mot de passe incorrect.";
+  if (m.includes("same password") || m.includes("different from the old")) return "Choisissez un mot de passe différent de l’ancien.";
   if (m.includes("already registered") || m.includes("already exists")) return "Un compte existe déjà avec cet email. Connectez vous.";
   if (m.includes("password")) return "Le mot de passe doit contenir au moins 6 caractères.";
   if (m.includes("email not confirmed")) return "Confirmez d’abord votre email (vérifiez votre boîte de réception).";
@@ -52,6 +61,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [linkError, setLinkError] = useState("");
 
   const save = useCallback(async (s: Session | null) => {
     setSession(s);
@@ -67,37 +78,81 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!configured) { setReady(true); return; }
     (async () => {
-      // Returning from Google: tokens arrive in the URL hash.
+      // Returning from Google, an email confirmation or a password reset
+      // link: tokens (or an error) arrive in the URL hash.
       const h = new URLSearchParams(window.location.hash.slice(1));
+      if (h.get("error") || h.get("error_description")) {
+        const code = (h.get("error_code") || h.get("error") || "").toLowerCase();
+        setLinkError(code.includes("expired") || code.includes("otp")
+          ? "Ce lien a expiré ou a déjà été utilisé. Demandez-en un nouveau."
+          : "Ce lien n’est pas valide. Réessayez.");
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
       if (h.get("access_token")) {
-        await save(fromToken({ access_token: h.get("access_token")!, refresh_token: h.get("refresh_token") ?? "", expires_in: Number(h.get("expires_in") ?? 3600) }));
+        try {
+          await save(fromToken({ access_token: h.get("access_token")!, refresh_token: h.get("refresh_token") ?? "", expires_in: Number(h.get("expires_in") ?? 3600) }));
+        } catch { /* offline: stay signed out */ }
+        if (h.get("type") === "recovery") setRecovering(true);
         history.replaceState(null, "", window.location.pathname + window.location.search);
         setReady(true); return;
       }
       let s: Session | null = null;
       try { s = JSON.parse(localStorage.getItem(STORE) || "null"); } catch {}
-      if (s && s.expires_at < Date.now() / 1000 + 60) {
-        const r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: headers(), body: JSON.stringify({ refresh_token: s.refresh_token }) });
-        s = r.ok ? fromToken(await r.json()) : null;
-      }
-      await save(s);
+      try {
+        if (s && s.expires_at < Date.now() / 1000 + 60) {
+          const r = await fetch(`${URL_}/auth/v1/token?grant_type=refresh_token`, { method: "POST", headers: headers(), body: JSON.stringify({ refresh_token: s.refresh_token }) });
+          s = r.ok ? fromToken(await r.json()) : null;
+        }
+        await save(s);
+      } catch { /* offline: keep the stored session for next time */ }
       setReady(true);
     })();
   }, [configured, save]);
 
+  const OFFLINE = "Connexion impossible. Vérifiez votre connexion internet et réessayez.";
+  // Email links (confirmation, password reset) come back to the login page.
+  const back = (extra = "") => encodeURIComponent(`${window.location.origin}/connexion${extra}`);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const call = async (path: string, init: RequestInit): Promise<{ ok: boolean; j: any } | null> => {
+    try {
+      const r = await fetch(`${URL_}${path}`, init);
+      const j = await r.json().catch(() => ({}));
+      return { ok: r.ok, j };
+    } catch { return null; }
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const errOf = (j: any) => fr(j?.error_description || j?.msg || j?.message || j?.error || "");
+
   const signIn: Ctx["signIn"] = async (email, password) => {
-    const r = await fetch(`${URL_}/auth/v1/token?grant_type=password`, { method: "POST", headers: headers(), body: JSON.stringify({ email, password }) });
-    const j = await r.json();
-    if (!r.ok) return fr(j.error_description || j.msg || j.message || "");
-    await save(fromToken(j)); return null;
+    const res = await call("/auth/v1/token?grant_type=password", { method: "POST", headers: headers(), body: JSON.stringify({ email: email.trim().toLowerCase(), password }) });
+    if (!res) return OFFLINE;
+    if (!res.ok) return errOf(res.j);
+    try { await save(fromToken(res.j)); } catch { return OFFLINE; }
+    return null;
   };
 
   const signUp: Ctx["signUp"] = async (name, email, password) => {
-    const r = await fetch(`${URL_}/auth/v1/signup`, { method: "POST", headers: headers(), body: JSON.stringify({ email, password, data: { full_name: name } }) });
-    const j = await r.json();
-    if (!r.ok) return fr(j.error_description || j.msg || j.message || "");
-    if (!j.access_token) return "CONFIRM"; // email confirmation is on in Supabase
-    await save(fromToken(j)); return null;
+    const res = await call(`/auth/v1/signup?redirect_to=${back()}`, { method: "POST", headers: headers(), body: JSON.stringify({ email: email.trim().toLowerCase(), password, data: { full_name: name } }) });
+    if (!res) return OFFLINE;
+    if (!res.ok) return errOf(res.j);
+    if (!res.j.access_token) return "CONFIRM"; // email confirmation is on in Supabase
+    try { await save(fromToken(res.j)); } catch { return OFFLINE; }
+    return null;
+  };
+
+  const recover: Ctx["recover"] = async (email) => {
+    const res = await call(`/auth/v1/recover?redirect_to=${back()}`, { method: "POST", headers: headers(), body: JSON.stringify({ email: email.trim().toLowerCase() }) });
+    if (!res) return OFFLINE;
+    if (!res.ok) return errOf(res.j);
+    return null;
+  };
+
+  const setPassword: Ctx["setPassword"] = async (password) => {
+    if (!session) return "Ce lien a expiré. Demandez un nouveau lien.";
+    const res = await call("/auth/v1/user", { method: "PUT", headers: headers(session.access_token), body: JSON.stringify({ password }) });
+    if (!res) return OFFLINE;
+    if (!res.ok) return errOf(res.j);
+    setRecovering(false); return null;
   };
 
   const google: Ctx["google"] = (next = "/") => {
@@ -118,5 +173,5 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   setOrderOwner(user?.id);
-  return <AuthCtx.Provider value={{ configured, ready, user, signIn, signUp, google, signOut, update }}>{children}</AuthCtx.Provider>;
+  return <AuthCtx.Provider value={{ configured, ready, user, recovering, linkError, signIn, signUp, recover, setPassword, google, signOut, update }}>{children}</AuthCtx.Provider>;
 }

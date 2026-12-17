@@ -13,7 +13,7 @@ const pages: Record<string, { title: string; intro: string; sections: [string, s
       ["Votre compte", "Un compte est nécessaire pour certaines commandes. Vous êtes responsable de l’exactitude des informations fournies et de la confidentialité de votre mot de passe. Vous devez nous signaler toute utilisation non autorisée de votre compte."],
       ["Prix et paiement", "Les prix sont affichés en dollars américains (USD), toutes taxes applicables comprises. Le paiement se fait par carte bancaire (Visa, Mastercard) ou par mobile money lorsque cette option est disponible. Toute somme payée est définitive et non remboursable."],
       ["Produits physiques (boutique)", "Les robes et sandales sont livrées à l’adresse indiquée lors de la commande, dans le délai convenu avec vous. Les photos sont aussi fidèles que possible, mais de légères variations de couleur peuvent exister."],
-      ["Produits numériques (cours vidéo et ebooks)", "Les cours vidéo et les ebooks sont livrés immédiatement après paiement. Ils sont réservés à votre usage personnel : il est interdit de les partager, revendre ou distribuer sans autorisation écrite."],
+      ["Produits numériques (cours vidéo et ebooks)", "Les cours vidéo et les ebooks sont livrés dès la confirmation de votre paiement. Ils sont réservés à votre usage personnel : il est interdit de les partager, revendre ou distribuer sans autorisation écrite."],
       ["Services de voyage, d’installation et pour étudiants", "Doxa Empire propose deux formules : une formule familles, nouveaux arrivants et vacanciers à 500 USD, avec accompagnement pendant un mois ; et une formule étudiants à 700 USD. Le contenu précis, les délais et les services inclus sont confirmés avec le client avant paiement. L’accompagnement comprend notamment, selon la formule choisie, le logement, l’accueil à l’aéroport, la carte SIM, les démarches de visa ou de permis étudiant, les achats essentiels, la recherche d’université et l’accompagnement pour l’installation."],
       ["Durée de l’accompagnement", "La formule familles, nouveaux arrivants et vacanciers couvre une période d’accompagnement limitée à un mois à compter de l’accord confirmé. La formule étudiants est encadrée par le plan convenu avec le client. Tout service demandé après cette période peut être facturé selon sa nature et son niveau de difficulté. Certains services supplémentaires peuvent également être gratuits, selon les termes convenus directement avec Doxa Empire."],
       ["Paiements des services de voyage", "Une fois qu’une formule de voyage ou d’accompagnement est payée, le montant est non remboursable. Toute modification, tout report ou tout service effectué après paiement ne peut donner lieu à remboursement. Toute nouvelle prestation après le mois inclus est soumise à accord préalable et peut être gratuite ou facturée selon sa nature."],
@@ -41,7 +41,7 @@ const pages: Record<string, { title: string; intro: string; sections: [string, s
     title: "Retours et remboursements",
     intro: "Des règles simples et claires, selon le type de produit ou de service.",
     sections: [
-      ["Cours vidéo et ebooks : aucun remboursement", "Les produits numériques sont livrés immédiatement après paiement. Ils ne peuvent être ni retournés, ni échangés, ni remboursés."],
+      ["Cours vidéo et ebooks : aucun remboursement", "Les produits numériques sont livrés dès la confirmation du paiement. Ils ne peuvent être ni retournés, ni échangés, ni remboursés."],
       ["Produits physiques : livraison non respectée", "Si nous ne livrons pas votre commande dans le délai convenu avec vous, vous pouvez demander l’annulation. Nous étudierons alors le remboursement intégral selon les informations disponibles."],
       ["Produits physiques : article défectueux ou erroné", "Si l’article reçu est abîmé, défectueux ou ne correspond pas à votre commande, signalez-le sous 48 heures après réception avec des photos."],
       ["Changement de taille", "Un échange de taille est possible sous 7 jours pour un article non porté, avec étiquettes et emballage d’origine, selon le stock disponible."],
@@ -59,7 +59,7 @@ const pages: Record<string, { title: string; intro: string; sections: [string, s
       ["Kinshasa et RD Congo", "Délai communiqué lors de la commande selon le mode d’expédition."],
       ["Autres pays", `Sur demande, écrivez-nous sur ${WA}.`],
       ["Frais", "Les frais de livraison sont affichés au moment du paiement."],
-      ["Produits numériques", "Les cours vidéo et ebooks ne sont pas expédiés : ils sont disponibles immédiatement après paiement."],
+      ["Produits numériques", "Les cours vidéo et ebooks ne sont pas expédiés : ils sont envoyés dès la confirmation du paiement."],
     ],
   },
 };

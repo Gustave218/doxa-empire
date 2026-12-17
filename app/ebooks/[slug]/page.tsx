@@ -41,7 +41,7 @@ export default async function EbookPage({ params }: { params: Promise<{ slug: st
           <ul className="ebook-facts">
             <li><strong>{p.pages}</strong><span>pages</span></li>
             <li><strong>PDF + ePub</strong><span>format</span></li>
-            <li><strong>Immédiat</strong><span>téléchargement</span></li>
+            <li><strong>WhatsApp</strong><span>envoi après paiement</span></li>
           </ul>
 
           <EbookBuy slug={p.slug} />
@@ -60,7 +60,7 @@ export default async function EbookPage({ params }: { params: Promise<{ slug: st
           </details>
           <details className="acc">
             <summary>Remboursement</summary>
-            <p>Les produits numériques sont livrés immédiatement et ne sont ni repris ni remboursés. <Link href="/refunds" className="link">En savoir plus</Link></p>
+            <p>Les produits numériques sont envoyés dès la confirmation du paiement et ne sont ni repris ni remboursés. <Link href="/refunds" className="link">En savoir plus</Link></p>
           </details>
         </div>
       </section>

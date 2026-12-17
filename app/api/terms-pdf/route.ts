@@ -19,7 +19,7 @@ const paragraphs = [
   "Les robes et sandales sont livrees a l'adresse indiquee lors de la commande, dans le delai convenu avec vous. Les photos sont aussi fideles que possible, mais de legeres variations de couleur peuvent exister.",
   "",
   "PRODUITS NUMERIQUES (COURS VIDEO ET EBOOKS)",
-  "Les cours video et les ebooks sont livres immediatement apres paiement. Ils sont reserves a votre usage personnel : il est interdit de les partager, revendre ou distribuer sans autorisation ecrite.",
+  "Les cours video et les ebooks sont livres des la confirmation du paiement. Ils sont reserves a votre usage personnel : il est interdit de les partager, revendre ou distribuer sans autorisation ecrite.",
   "",
   "SERVICES DE VOYAGE, D'INSTALLATION ET POUR ETUDIANTS",
   "Doxa Empire propose une formule Familles, nouveaux arrivants et vacanciers a 500 USD, avec un accompagnement pendant un mois, et une formule Etudiants a 700 USD. Le contenu precis, les delais et les services inclus sont confirmes avec le client avant paiement.",

@@ -1,124 +1,181 @@
 "use client";
 
-// SHOWCASE ONLY: no payment is taken. Wire these to the real card gateway and
-// mobile money APIs (Daraja for M-Pesa, Airtel Money, Orange Money) later.
+// Payment is MANUAL for now: card and mobile money gateways are not connected
+// yet. Both buttons open a popup that says so and offers a green "Payer
+// manuellement" button. It opens WhatsApp with the order already written
+// (items, prices, total, links, reference) so the customer just presses send.
+// When a gateway is connected, replace the popup body with the real payment.
 
 import { useEffect, useRef, useState } from "react";
-import { saveOrder } from "@/lib/orders";
-import { bySlug } from "@/lib/catalog";
 import { createPortal } from "react-dom";
-import { CardMarks, MobileMarks, VisaMark, MastercardMark, MpesaMark, AirtelMark, OrangeMark, CloseIcon, LockIcon, CheckIcon, CardIcon, PhoneIcon } from "./Icons";
+import { bySlug, money, type Currency, type Product } from "@/lib/catalog";
+import { newOrderId, saveOrder } from "@/lib/orders";
+import { waLink } from "@/lib/contact";
+import { CardMarks, MobileMarks, CloseIcon, CheckIcon, CardIcon, PhoneIcon } from "./Icons";
 
 export type Method = "card" | "mobile";
-type Provider = "mpesa" | "airtel" | "orange";
 
-const PROVIDERS: { id: Provider; label: string; Mark: typeof MpesaMark; prefix: string }[] = [
-  { id: "mpesa", label: "M-Pesa", Mark: MpesaMark, prefix: "+254" },
-  { id: "airtel", label: "Airtel Money", Mark: AirtelMark, prefix: "+254" },
-  { id: "orange", label: "Orange Money", Mark: OrangeMark, prefix: "+243" },
-];
+export type PayLine = { name: string; qty: number; unit: number; url?: string; slug?: string };
+export type PayOrder = {
+  lines: PayLine[];
+  currency: Currency;
+  total: number;
+  /** number = delivery cost included in total, null = to be confirmed, undefined = no delivery line */
+  delivery?: number | null;
+  customer?: { name?: string; phone?: string; email?: string; address?: string; notes?: string };
+};
 
-export function PayButtons({ amount, title, onPaid, disabled, onBeforeOpen, slugs = [] }: {
-  amount: string; title: string; onPaid?: () => void; disabled?: boolean; onBeforeOpen?: () => boolean; slugs?: string[];
+export const productUrl = (p: Pick<Product, "slug" | "type">) =>
+  p.type === "physical" ? `/shop/${p.slug}` : p.type === "ebook" ? `/ebooks/${p.slug}` : `/coaching#${p.slug}`;
+
+/** One order line for a catalogue product (name with size/colour, unit price, link). */
+export function lineFor(slug: string, qty: number, currency: Currency, opts: { size?: string; colour?: string } = {}): PayLine | null {
+  const p = bySlug(slug);
+  if (!p) return null;
+  const extras = [opts.size && `Taille ${opts.size}`, opts.colour].filter(Boolean).join(", ");
+  const kind = p.type === "ebook" ? " (ebook)" : p.type === "video" ? " (cours vidéo)" : "";
+  return { slug, name: `${p.name}${kind}${extras ? ` · ${extras}` : ""}`, qty, unit: p.price[currency], url: productUrl(p) };
+}
+
+export function orderMessage(o: PayOrder, ref: string, origin: string) {
+  const m = (v: number) => money(v, o.currency);
+  const out = ["Bonjour Doxa Empire, je souhaite acheter :", ""];
+  o.lines.forEach((l, i) => {
+    out.push(`${i + 1}. ${l.name}${l.qty > 1 ? ` × ${l.qty}` : ""}`);
+    out.push(`   Prix : ${m(l.unit)}${l.qty > 1 ? ` · Sous-total : ${m(l.unit * l.qty)}` : ""}`);
+    if (l.url) out.push(`   ${origin}${l.url}`);
+  });
+  out.push("");
+  if (o.delivery === null) out.push("Livraison : à confirmer");
+  else if (typeof o.delivery === "number") out.push(`Livraison : ${o.delivery === 0 ? "offerte" : m(o.delivery)}`);
+  out.push(`Total : ${m(o.total)}${o.delivery === null ? " (hors livraison)" : ""}`);
+  out.push("", `Référence : ${ref}`);
+  const c = o.customer;
+  if (c?.name) out.push(`Nom : ${c.name}`);
+  if (c?.phone) out.push(`Téléphone : ${c.phone}`);
+  if (c?.email) out.push(`Email : ${c.email}`);
+  if (c?.address) out.push(`Adresse de livraison : ${c.address}`);
+  if (c?.notes) out.push(`Instructions : ${c.notes}`);
+  return out.join("\n");
+}
+
+export function PayButtons({ order, title, disabled, onBeforeOpen, onOrdered }: {
+  order: PayOrder | (() => PayOrder);
+  title: string;
+  disabled?: boolean;
+  onBeforeOpen?: () => boolean;
+  onOrdered?: (ref: string) => void;
 }) {
-  const [method, setMethod] = useState<Method | null>(null);
-  const open = (m: Method) => { if (onBeforeOpen && !onBeforeOpen()) return; setMethod(m); };
+  const [open, setOpen] = useState<{ method: Method; order: PayOrder } | null>(null);
+  const start = (method: Method) => {
+    if (onBeforeOpen && !onBeforeOpen()) return;
+    setOpen({ method, order: typeof order === "function" ? order() : order });
+  };
   return (
     <>
       <div className="pay-buttons">
-        <button type="button" className="pay-btn" onClick={() => open("card")} disabled={disabled}>
+        <button type="button" className="pay-btn" onClick={() => start("card")} disabled={disabled}>
           <span className="pay-btn-label"><CardIcon size={20} /> Payer par carte</span>
           <CardMarks height={20} />
         </button>
-        <button type="button" className="pay-btn" onClick={() => open("mobile")} disabled={disabled}>
+        <button type="button" className="pay-btn" onClick={() => start("mobile")} disabled={disabled}>
           <span className="pay-btn-label"><PhoneIcon size={20} /> Mobile money</span>
           <MobileMarks height={20} />
         </button>
       </div>
-      {method && <PayModal method={method} amount={amount} title={title} onClose={() => setMethod(null)} onPaid={() => { saveOrder({ title, amount, slugs, physical: slugs.some((s) => bySlug(s)?.type === "physical") }); onPaid?.(); }} />}
+      {open && <ManualPayModal method={open.method} order={open.order} title={title} onClose={() => setOpen(null)} onOrdered={onOrdered} />}
     </>
   );
 }
 
-export function PayModal({ method, amount, title, onClose, onPaid }: {
-  method: Method; amount: string; title: string; onClose: () => void; onPaid?: () => void;
+const WhatsAppGlyph = ({ size = 20 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.1 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>
+);
+
+function ManualPayModal({ method, order, title, onClose, onOrdered }: {
+  method: Method; order: PayOrder; title: string; onClose: () => void; onOrdered?: (ref: string) => void;
 }) {
-  const [provider, setProvider] = useState<Provider>("mpesa");
-  const [stage, setStage] = useState<"form" | "processing" | "done">("form");
-  const ref = useRef<HTMLDivElement>(null);
+  const [ref] = useState(newOrderId);
+  const [sent, setSent] = useState(false);
+  const [href, setHref] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const money_ = (v: number) => money(v, order.currency);
+
+  useEffect(() => { setHref(waLink(orderMessage(order, ref, window.location.origin))); }, [order, ref]);
+
+  const close = () => { onClose(); if (sent) onOrdered?.(ref); };
 
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    box.current?.querySelector<HTMLElement>(".wa-pay-btn")?.focus();
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
-    ref.current?.querySelector<HTMLElement>("input, button")?.focus();
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
-  }, [onClose]);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setStage("processing");
-    setTimeout(() => { setStage("done"); onPaid?.(); }, 1600);
-  }
+  const markSent = () => {
+    if (!sent) saveOrder({ id: ref, title, amount: money_(order.total), slugs: order.lines.map((l) => l.slug).filter(Boolean) as string[] });
+    setSent(true);
+  };
 
-  const p = PROVIDERS.find((x) => x.id === provider)!;
-
-  // Rendered into <body> so its form never nests inside a page form (e.g. checkout).
+  const card = method === "card";
+  // Rendered into <body> so it never nests inside a page form (e.g. checkout).
   return createPortal(
-    <div className="modal-scrim" onClick={onClose}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={method === "card" ? "Payer par carte" : "Payer par mobile money"} ref={ref} onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Fermer"><CloseIcon size={20} /></button>
+    <div className="modal-scrim" onClick={close}>
+      <div className="modal manual-pay" role="dialog" aria-modal="true" aria-label="Payer manuellement" ref={box} onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={close} aria-label="Fermer"><CloseIcon size={20} /></button>
 
-        {stage === "done" ? (
+        {sent ? (
           <div className="modal-done">
             <span className="done-tick"><CheckIcon size={30} /></span>
-            <h2 className="serif">Paiement reçu</h2>
-            <p className="muted">{title}<br /><strong>{amount}</strong></p>
-            <p className="demo-note">Mode démo : aucun montant débité. Les paiements réels arrivent bientôt.</p>
-            <button className="btn btn-block" onClick={onClose}>Terminé</button>
+            <h2 className="serif">Commande envoyée</h2>
+            <p className="muted">Référence <strong>{ref}</strong> · {money_(order.total)}</p>
+            <p className="muted small">Appuyez sur « Envoyer » dans WhatsApp. Nous vous répondons rapidement avec les détails du paiement
+              {order.lines.some((l) => l.url?.startsWith("/shop/")) ? " et de la livraison" : ""}.</p>
+            <a className="link small" href={href} target="_blank" rel="noopener noreferrer">WhatsApp ne s’est pas ouvert ? Réessayer</a>
+            <button className="btn btn-block" onClick={close}>Terminé</button>
           </div>
         ) : (
-          <form onSubmit={submit}>
-            <p className="eyebrow">{method === "card" ? "Paiement par carte" : "Mobile money"}</p>
-            <h2 className="serif modal-title">{amount}</h2>
-            <p className="muted small">{title}</p>
+          <>
+            <div className="manual-pay-head">
+              <span className="manual-pay-icon">{card ? <CardIcon size={22} /> : <PhoneIcon size={22} />}</span>
+              <div>
+                <p className="eyebrow">{card ? "Paiement par carte" : "Mobile money"}</p>
+                <h2 className="serif modal-title">Bientôt disponible</h2>
+              </div>
+            </div>
+            <p className="muted small manual-pay-text">
+              {card
+                ? "Le paiement par carte n’est pas encore disponible."
+                : "Le paiement par mobile money (M-Pesa, Airtel Money, Orange Money) n’est pas encore disponible en ligne."}
+              {" "}Payez manuellement : envoyez votre commande sur WhatsApp, nous vous confirmons le montant et comment payer.
+            </p>
 
-            {method === "card" ? (
-              <>
-                <div className="modal-marks"><VisaMark height={26} /><MastercardMark height={26} /></div>
-                <div className="field"><label htmlFor="c-name">Nom sur la carte</label><input id="c-name" required autoComplete="cc-name" placeholder="Amina Wanjiru" /></div>
-                <div className="field"><label htmlFor="c-num">Numéro de carte</label><input id="c-num" required inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" maxLength={19} /></div>
-                <div className="two">
-                  <div className="field"><label htmlFor="c-exp">Expiration</label><input id="c-exp" required autoComplete="cc-exp" placeholder="MM / AA" maxLength={7} /></div>
-                  <div className="field"><label htmlFor="c-cvc">CVC</label><input id="c-cvc" required inputMode="numeric" autoComplete="cc-csc" placeholder="123" maxLength={4} /></div>
+            <div className="manual-pay-summary">
+              {order.lines.map((l, i) => (
+                <div key={i} className="row-between">
+                  <span>{l.name}{l.qty > 1 ? ` × ${l.qty}` : ""}</span>
+                  <span>{money_(l.unit * l.qty)}</span>
                 </div>
-              </>
-            ) : (
-              <>
-                <fieldset className="providers">
-                  <legend className="sr-only">Choisir l’opérateur</legend>
-                  {PROVIDERS.map(({ id, label, Mark }) => (
-                    <label key={id} className={`provider ${provider === id ? "on" : ""}`}>
-                      <input type="radio" name="provider" value={id} checked={provider === id} onChange={() => setProvider(id)} className="sr-only" />
-                      <Mark height={26} />
-                      <span>{label}</span>
-                    </label>
-                  ))}
-                </fieldset>
-                <div className="field">
-                  <label htmlFor="m-phone">Numéro {p.label}</label>
-                  <div className="prefix-input"><span>{p.prefix}</span><input id="m-phone" required type="tel" inputMode="tel" placeholder="712 345 678" /></div>
-                  <span className="hint">Vous recevrez une demande sur votre téléphone pour saisir votre code PIN.</span>
+              ))}
+              {order.delivery !== undefined && (
+                <div className="row-between muted">
+                  <span>Livraison</span>
+                  <span>{order.delivery === null ? "à confirmer" : order.delivery === 0 ? "offerte" : money_(order.delivery)}</span>
                 </div>
-              </>
-            )}
+              )}
+              <div className="row-between manual-pay-total"><span>Total</span><span>{money_(order.total)}</span></div>
+            </div>
 
-            <button className="btn btn-block" disabled={stage === "processing"}>
-              {stage === "processing" ? <span className="spinner" aria-label="Traitement en cours" /> : <><LockIcon size={16} /> Payer {amount}</>}
-            </button>
-            <p className="demo-note">Démonstration uniquement. Les API de paiement ne sont pas encore connectées.</p>
-          </form>
+            <a className="btn btn-block wa-pay-btn" href={href || undefined} target="_blank" rel="noopener noreferrer" onClick={markSent}>
+              <WhatsAppGlyph /> Payer manuellement
+            </a>
+            <p className="manual-pay-note">WhatsApp s’ouvre avec votre commande déjà écrite.</p>
+          </>
         )}
       </div>
     </div>,

@@ -21,7 +21,9 @@ export default function CommandesPage() {
 
   if (!orders) return <div className="wrap section-sm" />;
 
-  const owned = Array.from(new Set(orders.flatMap((o) => o.slugs))).map((s) => bySlug(s)).filter((p) => p && p.type !== "physical");
+  // Only orders the team has confirmed as paid unlock courses and ebooks.
+  const owned = Array.from(new Set(orders.filter((o) => o.paid).flatMap((o) => o.slugs))).map((s) => bySlug(s)).filter((p) => p && p.type !== "physical");
+  const pendingDigital = orders.some((o) => !o.paid && o.slugs.some((s) => bySlug(s)?.type !== "physical"));
   const date = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
 
   return (
@@ -41,7 +43,11 @@ export default function CommandesPage() {
             ))}
           </ul>
         ) : (
-          <p className="muted">Aucun cours ni ebook pour le moment. <Link href="/coaching" className="link">Voir les cours</Link> ou <Link href="/ebooks" className="link">les ebooks</Link>.</p>
+          pendingDigital ? (
+            <p className="muted">Vos cours et ebooks vous sont envoyés sur WhatsApp dès que votre paiement est confirmé.</p>
+          ) : (
+            <p className="muted">Aucun cours ni ebook pour le moment. <Link href="/coaching" className="link">Voir les cours</Link> ou <Link href="/ebooks" className="link">les ebooks</Link>.</p>
+          )
         )}
       </section>
 
@@ -53,7 +59,7 @@ export default function CommandesPage() {
               <li key={o.id}>
                 <div className="row-between"><strong>Commande {o.id}</strong><span className="order-amount">{o.amount}</span></div>
                 <p className="small muted">{date(o.date)} · {o.title}</p>
-                <span className={`order-status ${o.status.startsWith("Payé") ? "ok" : ""}`}>{o.status}</span>
+                <span className={`order-status ${o.paid ? "ok" : ""}`}>{o.paid ? o.status : "En attente de paiement · via WhatsApp"}</span>
               </li>
             ))}
           </ul>
