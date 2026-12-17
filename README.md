@@ -9,7 +9,8 @@ USD or KES. Payment is manual for now (WhatsApp).
 - `main`: the current site on Vercel (doxa-empire.vercel.app).
 - `contabo-backend`: self-hosted version with its own PostgreSQL database,
   customer accounts, orders, uploads and the **admin dashboard** (`/admin`).
-  See **[DEPLOY.md](DEPLOY.md)** to put it live on the Contabo server.
+  See **[DEPLOY.md](DEPLOY.md)**: `deploy/server-setup.sh` puts it live on the
+  Contabo server next to Guzones, `deploy/update.sh` updates it.
 
 ## Run locally
 
@@ -29,4 +30,4 @@ npm run dev
 | `lib/server/` | Database, sessions, catalogue, orders, files, email (server only) |
 | `db/migrations/` | Database tables (applied automatically at start) |
 | `db/seed-products.json` | Starting catalogue (loaded once into an empty database) |
-| `scripts/backup.sh` | Nightly backup of database + uploads |
+| `deploy/` | Server setup, safe releases (build, test, switch), updates, backups |

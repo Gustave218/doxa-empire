@@ -1,199 +1,125 @@
-# Putting Doxa Empire live on the Contabo server
+# Putting Doxa Empire live on the Contabo server (next to Guzones)
 
-This branch (`contabo-backend`) runs the whole site on your own server:
-the website, its PostgreSQL database, customer accounts, orders, uploads
-(photos, PDFs, videos) and the admin dashboard at `/admin`.
+Doxa runs on the same server as Guzones **without touching it**. It follows the
+way that server is already organised (apps in `/opt`, each with its own system
+user, systemd service and Nginx file) and uses the Node.js, PostgreSQL, Nginx and
+Certbot that are already installed. **No package is installed or upgraded.**
 
-Everything below can be done from a phone with an SSH app (Termius, JuiceSSH).
-Commands go in the server terminal, one block at a time.
+| Doxa gets its own | Where |
+|---|---|
+| Code | `/opt/doxa-empire` (branch `contabo-backend`) |
+| System user | `doxa` |
+| Database | new role + database `doxa` in the existing PostgreSQL |
+| Settings and passwords | `/opt/doxa-empire/.env` (created automatically, readable by `doxa` only) |
+| Uploads and built versions | `/var/lib/doxa` |
+| Service | `doxa-empire` on a free local port (3100–3199) |
+| Nginx | `/etc/nginx/sites-available/doxa-empire` + SSL for Doxa's domain only |
+| Backups | `/var/backups/doxa`, every night at 04:40 |
+
+Guzones' files, services, databases, Nginx files and certificates are never
+modified. Nginx is only *reloaded* (gracefully, after `nginx -t` passes), and
+the Doxa service is capped at 1.5 GB of memory so it can never starve Guzones.
 
 ---
 
-## 0. Before you start
+## 1. Give the server read access to the Doxa code (once)
 
-- The Contabo server's **IP address** and its **root password** (or SSH key).
-- A **domain** for the site. In the domain's DNS, add an `A` record pointing to
-  the server IP (for `@` and for `www`). It can take a few minutes to work.
-- Ubuntu 22.04 or 24.04 on the server (Contabo's default is fine).
-
-If the server already runs other sites (Guzones), nothing here touches them:
-Doxa runs in its own containers on its own port.
-
-## 1. Install Docker (once)
+On the server, as root:
 
 ```bash
-docker --version || curl -fsSL https://get.docker.com | sh
+ssh-keygen -t ed25519 -N "" -C doxa-deploy -f /root/.ssh/doxa_deploy
+cat /root/.ssh/doxa_deploy.pub
 ```
 
-## 2. Download the site
+Add the printed line to GitHub → **doxa-empire → Settings → Deploy keys → Add
+deploy key** (leave "Allow write access" off). Or send it to Claude, who can add it.
 
-The repository is private, so GitHub asks for a login. Use your GitHub username
-and a **token** as the password (GitHub → Settings → Developer settings →
-Personal access tokens → Fine-grained → access to `doxa-empire`, permission
-*Contents: Read*).
+## 2. Download the code
 
 ```bash
-git clone -b contabo-backend https://github.com/Gustave218/doxa-empire.git /opt/doxa-empire
-cd /opt/doxa-empire
+git clone -b contabo-backend \
+  -c core.sshCommand="ssh -i /root/.ssh/doxa_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+  git@github.com:Gustave218/doxa-empire.git /opt/doxa-empire
 ```
 
-## 3. Settings
+(This key is used for Doxa only; the Guzones deploy key is not changed.)
+
+## 3. Point the domain to the server
+
+In the DNS of Doxa's domain, add an **A record** to the server's IP address.
+If there is no domain yet, use `auto` in the next step: the site gets a
+temporary HTTPS address like `https://doxa.1-2-3-4.sslip.io`. You can move to
+the real domain later by running the setup again with it.
+
+## 4. Run the setup
 
 ```bash
-cp .env.example .env
-openssl rand -hex 24        # copy the result: it is your database password
-nano .env
+bash /opt/doxa-empire/deploy/server-setup.sh your-domain.com
+# or, without a domain yet:
+bash /opt/doxa-empire/deploy/server-setup.sh auto
 ```
 
-In `.env` fill in:
+It takes about 3–5 minutes (the build runs at low priority). It ends with
+`Doxa Empire is live: https://…`. If the domain did not point to the server yet,
+it tells you the one `certbot` command to run once DNS is ready.
 
-| Setting | What to put |
-|---|---|
-| `SITE_URL` | `https://your-domain.com` |
-| `ADMIN_EMAIL` | `gustave@guzones.com` (first admin) |
-| `POSTGRES_PASSWORD` | the random text from `openssl rand -hex 24` |
-| `APP_PORT` | `3000`, or another free port (check with `ss -ltnp \| grep :3000`) |
-| `SMTP_*` | optional, for "mot de passe oublié" emails (Zoho: `smtp.zoho.com`, port `465`) |
+## 5. Log in as admin
 
-Save with `Ctrl+O`, `Enter`, then `Ctrl+X`.
+1. Open `https://your-domain.com/connexion` → **Créer un compte**.
+2. Sign up with **gustave@guzones.com** → you are admin. An **Admin** button
+   appears in the header; the dashboard is at `/admin`.
+3. Add other admins by email in **Administrateurs**.
 
-## 4. Start the site
+Then in the dashboard: upload the PDF of each ebook and the full video of each
+course (they show "PDF manquant" / "Vidéo manquante"), and check **Paramètres**
+(exchange rate, delivery, WhatsApp number).
+
+---
+
+## Updating the site later
 
 ```bash
-docker compose up -d --build
-docker compose logs -f app
+bash /opt/doxa-empire/deploy/update.sh
 ```
 
-The first build takes a few minutes. Wait for `Ready`, then press `Ctrl+C`
-(the site keeps running). At each start the site updates its database by
-itself and, the first time only, adds the current 21 products.
+It pulls the latest `contabo-backend` code, builds a new version, tests it on a
+spare port and only then switches the site to it (about a second of downtime).
+If anything fails, the site keeps running the previous version.
 
-Check: `curl -I http://127.0.0.1:3000` should answer `200`.
-
-## 5. Connect the domain (Nginx + free SSL)
+## Password emails (optional)
 
 ```bash
-apt install -y nginx certbot python3-certbot-nginx
-nano /etc/nginx/sites-available/doxa
+nano /opt/doxa-empire/.env      # fill SMTP_HOST, SMTP_USER, SMTP_PASS, MAIL_FROM (remove the #)
+systemctl restart doxa-empire
 ```
 
-Paste (replace `your-domain.com`, and `3000` if you changed `APP_PORT`):
-
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com www.your-domain.com;
-    client_max_body_size 4200M;            # big course videos
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_set_header X-Forwarded-Host $host;
-    }
-
-    location /api/admin/upload {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_request_buffering off;        # stream uploads straight to the site
-        proxy_read_timeout 3600s;
-        proxy_send_timeout 3600s;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-```bash
-ln -s /etc/nginx/sites-available/doxa /etc/nginx/sites-enabled/doxa
-nginx -t && systemctl reload nginx
-certbot --nginx -d your-domain.com -d www.your-domain.com
-```
-
-Open `https://your-domain.com`: the site is live.
-
-## 6. First login as admin
-
-1. On the site, open **Connexion → Créer un compte** and sign up with
-   `gustave@guzones.com` (choose a strong password).
-2. You are admin automatically: an **Admin** button appears in the header.
-   The dashboard is at `https://your-domain.com/admin`.
-3. In **Administrateurs** you can add other people by email.
-
-## 7. Things to do in the dashboard right away
-
-- **Ebooks**: open each one in *Produits* and upload its PDF (they show
-  "PDF manquant" until then). Buyers download it after you confirm payment.
-- **Cours vidéo**: add the full video of each course: a YouTube link set to
-  **Non répertoriée** (lightest for the server), Vimeo, or upload the file.
-- **Paramètres**: check the exchange rate (USD → KES), delivery fee and the
-  WhatsApp number.
-
-How an order works: the customer presses *Payer manuellement* → you receive the
-WhatsApp message and the order appears in **Commandes** as "À confirmer" →
-once paid, press **Paiement reçu**: stock goes down, and any course or ebook
-unlocks in the customer's *Mes commandes*.
-
-## 8. Nightly backups (recommended)
-
-```bash
-chmod +x /opt/doxa-empire/scripts/backup.sh
-crontab -e
-```
-
-Add this line, save:
-
-```
-15 3 * * * cd /opt/doxa-empire && sh scripts/backup.sh >> backups/backup.log 2>&1
-```
-
-Backups (database + uploaded files) are kept 14 days in `/opt/doxa-empire/backups`.
-Copy them off the server from time to time.
-
-Restore a database backup:
-
-```bash
-gunzip -c backups/db-YYYY-MM-DD_HHMM.sql.gz | docker compose exec -T db psql -U doxa -d doxa
-```
-
-## 9. Updating the site later
-
-```bash
-cd /opt/doxa-empire
-git pull
-docker compose up -d --build
-```
-
-Products, orders, accounts and uploads are kept (they live in Docker volumes,
-not in the code).
+Until then, the admin can create a reset link in **Clients** and send it on WhatsApp.
 
 ## Useful commands
 
 | Need | Command |
 |---|---|
-| See logs | `docker compose logs -f app` |
-| Restart | `docker compose restart app` |
-| Stop / start | `docker compose down` / `docker compose up -d` |
-| Database console | `docker compose exec db psql -U doxa -d doxa` |
-| Customers count | `docker compose exec db psql -U doxa -d doxa -c "select count(*) from users"` |
+| Live logs | `journalctl -u doxa-empire -f` |
+| Restart | `systemctl restart doxa-empire` |
+| Status | `systemctl status doxa-empire` |
+| Go back to the previous version | `ls -t /var/lib/doxa/releases` then `ln -sfn /var/lib/doxa/releases/OLDER /var/lib/doxa/current && systemctl restart doxa-empire` |
+| Back up now | `bash /opt/doxa-empire/deploy/backup.sh` |
+| Restore the database | `gunzip -c /var/backups/doxa/db-DATE.sql.gz \| sudo -u postgres psql -d doxa` |
+| Database console | `sudo -u postgres psql -d doxa` |
 
-## Testing before the domain is ready
-
-Login cookies only work over HTTPS in production. To try the site on
-`http://SERVER-IP:3000` first, put `COOKIE_SECURE=false` in `.env`, change the
-ports line in `docker-compose.yml` to `"3000:3000"`, run
-`docker compose up -d`, and undo both once the domain and SSL work.
-
-## Without Docker (advanced)
-
-If PostgreSQL is already installed on the server:
+## Removing Doxa completely
 
 ```bash
-sudo -u postgres psql -c "create user doxa with password 'PASSWORD'" -c "create database doxa owner doxa"
-# in .env: DATABASE_URL=postgresql://doxa:PASSWORD@127.0.0.1:5432/doxa and UPLOAD_DIR=/var/lib/doxa/uploads
-npm ci && npm run build && npm run db:setup
-npx pm2 start "npm start" --name doxa && npx pm2 save
+systemctl disable --now doxa-empire && rm /etc/systemd/system/doxa-empire.service
+rm /etc/nginx/sites-enabled/doxa-empire /etc/nginx/sites-available/doxa-empire && nginx -t && systemctl reload nginx
+rm /etc/cron.d/doxa-empire
+sudo -u postgres dropdb doxa && sudo -u postgres dropuser doxa
+rm -rf /opt/doxa-empire /var/lib/doxa      # keeps /var/backups/doxa
 ```
+
+## Other servers: Docker
+
+On a server without Node.js/PostgreSQL, `Dockerfile` and `docker-compose.yml`
+run the site and its database in containers: copy `.env.example` to `.env`,
+fill it in, and run `docker compose up -d --build`, then put Nginx in front of
+port 3000 (as in section 4's Nginx file).
