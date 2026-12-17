@@ -4,6 +4,11 @@ import { ProductCard } from "@/components/ProductCard";
 import { EbookCover } from "@/components/Learn";
 import { ArrowIcon, PlayIcon, CapIcon, HomeIcon, SunIcon, StarIcon, CardMarks, MobileMarks, LockIcon } from "@/components/Icons";
 
+const pexels = (id: number, w: number) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+const HERO_DRESS_A = pexels(16136340, 900);
+const HERO_DRESS_B = pexels(15957898, 700);
+
 const SERVICES = [
   { href: "/shop", n: "01", t: "Shop", d: "Découvrez nos produits de qualité : robes élégantes, sandales en cuir et sandales maasaï faites main.", img: "/brand/doxa-empire-logo.webp", tone: "c-shop", cta: "Découvrir la sélection" },
   { href: "/coaching", n: "02", t: "Coaching", d: "Cours vidéo pour vendre en ligne, faire du marketing et importer.", img: "/thumbs/vendre.jpg", tone: "c-coach", cta: "Voir un extrait" },
@@ -33,18 +38,19 @@ export default function Home() {
             <p className="hero-rating"><StarIcon /><StarIcon /><StarIcon /><StarIcon /><StarIcon /> <span>Plus de 2 400 clients satisfaits en Afrique de l’Est</span></p>
           </div>
           <div className="hero-art">
+            {/* African print dresses: free Pexels photos (Kweku Ikon; Briant Stanley La Légende), served by the Pexels CDN. */}
             <div className="hero-img a">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/products/dress-ivory.webp" alt="Robe nuisette ivoire à volants" />
+              <img src={HERO_DRESS_A} alt="Femme souriante en robe en pagne africain coloré" style={{ objectPosition: "50% 18%" }} fetchPriority="high" />
             </div>
             <div className="hero-img b">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/products/dress-fuchsia-puff.webp" alt="Robe midi fuchsia à manches bouffantes" />
+              <img src={HERO_DRESS_B} alt="Femme en robe en pagne africain coloré" style={{ objectPosition: "50% 18%" }} />
             </div>
             <div className="hero-float">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/products/slide-olive.webp" alt="" />
-              <div><p className="serif">Sandale en cuir olive</p></div>
+              <img src="/samples/p2.webp" alt="" />
+              <div><p className="serif">Babouche massaï</p></div>
             </div>
           </div>
         </div>
