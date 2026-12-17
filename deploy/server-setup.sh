@@ -164,8 +164,12 @@ ok "Nginx: $DOMAIN → 127.0.0.1:$PORT"
 # ---------- 7. SSL for this domain only ----------
 DNS_IP="$(getent ahostsv4 "$DOMAIN" | awk 'NR==1{print $1}')"
 if [ "$DNS_IP" = "$PUBLIC_IP" ]; then
-  certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$ADMIN_EMAIL" --redirect --keep-until-expiring
-  ok "SSL certificate installed"
+  if certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$ADMIN_EMAIL" --redirect --keep-until-expiring; then
+    ok "SSL certificate installed"
+  else
+    warn "SSL certificate could not be issued now (see above). The site works on http://$DOMAIN; retry later with:"
+    warn "  certbot --nginx -d $DOMAIN --redirect -m $ADMIN_EMAIL --agree-tos"
+  fi
 else
   warn "$DOMAIN does not point to $PUBLIC_IP yet (DNS answers: ${DNS_IP:-nothing})."
   warn "Add an A record $DOMAIN → $PUBLIC_IP, wait a few minutes, then run:"
