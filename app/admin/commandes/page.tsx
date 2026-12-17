@@ -7,6 +7,7 @@ import type { OrderItem } from "@/lib/server/orders";
 import { Ic } from "../icons";
 import { PageHead } from "../PageHead";
 import { fmtDate } from "../lib";
+import { QuickActions } from "./QuickActions";
 
 export const dynamic = "force-dynamic";
 const PER = 30;
@@ -40,8 +41,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   };
   return (
     <>
-      <PageHead title="Commandes" sub="Les clients paient sur WhatsApp. Vérifiez le paiement, puis passez la commande en « Payée » : le stock se met à jour et les cours / ebooks se débloquent.">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <PageHead title="Commandes" sub="Les clients paient sur WhatsApp. Quand l’argent est reçu, touchez « Confirmer le paiement » : le stock se met à jour, les cours / ebooks se débloquent et le client voit le nouveau statut dans « Mes commandes ».">
         <a download href="/api/admin/export/commandes" className="ad-btn"><Ic.download size={16} /> Export Excel (CSV)</a>
       </PageHead>
       <nav className="ad-tabs" aria-label="Statut">
@@ -58,7 +58,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         {rows.length ? (
           <ul className="ad-list">
             {rows.map((o) => (
-              <li key={o.id}>
+              <li key={o.id} style={{ flexWrap: "wrap" }}>
                 <Link href={`/admin/commandes/${o.id}`} className="grow">
                   <span className="t">{o.customer?.name || "Client"} <span className="ad-muted" style={{ fontWeight: 500 }}>· {o.id}</span></span>
                   <span className="s">{o.items.map((i) => `${i.name}${i.qty > 1 ? ` ×${i.qty}` : ""}`).join(", ")}</span>
@@ -68,6 +68,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <strong>{money(Number(o.total), o.currency)}</strong>{o.delivery === null && o.items.some((i) => i.type === "physical") ? <span className="ad-small ad-muted"> + livr.</span> : null}<br />
                   <span className={`ad-badge ${o.status}`}>{STATUS_LABEL[o.status]}</span>
                 </span>
+                <QuickActions status={o.status} o={{
+                  id: o.id, total: money(Number(o.total), o.currency), customer: o.customer?.name ?? "",
+                  physical: o.items.some((i) => i.type === "physical"), digital: o.items.some((i) => i.type !== "physical"),
+                }} />
               </li>
             ))}
           </ul>

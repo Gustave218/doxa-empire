@@ -15,7 +15,6 @@ export default async function EnquiriesPage() {
   return (
     <>
       <PageHead title="Demandes voyage" sub="Formulaire « Voyage & études à Nairobi ». Recontactez chaque personne puis changez le statut.">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a download href="/api/admin/export/demandes" className="ad-btn"><Ic.download size={16} /> Export Excel (CSV)</a>
       </PageHead>
       {rows.length ? (

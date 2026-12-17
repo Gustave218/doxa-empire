@@ -37,7 +37,6 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Clients" sub="Toutes les personnes qui ont créé un compte sur le site.">
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a download href="/api/admin/export/clients" className="ad-btn"><Ic.download size={16} /> Export Excel (CSV)</a>
       </PageHead>
       <div className="ad-kpis">

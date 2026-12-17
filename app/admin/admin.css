@@ -1,9 +1,10 @@
 /* ============================================================
    Doxa Empire · admin dashboard (phone first)
    ============================================================ */
-.ad { --bg: #f4f4f6; --card: #fff; --bd: #e7e7ea; --tx: #141416; --tx2: #5f5f66; --ac: #e4318c; --ac-ink: #b0145f; --ac-soft: #fdebf4;
-  --ok: #12805c; --ok-soft: #e6f5ee; --warn: #9a6700; --warn-soft: #fff5d6; --bad: #c4231a; --bad-soft: #fdecea; --info: #1f5fbf; --info-soft: #e8f0fc;
-  min-height: 100vh; background: var(--bg); color: var(--tx); font-size: 15px; }
+/* colours, shared by the dashboard and its dialogs / toasts (rendered beside it) */
+.ad, .ad-scrim, .ad-toasts { --bg: #f4f4f6; --card: #fff; --bd: #e7e7ea; --tx: #141416; --tx2: #5f5f66; --ac: #e4318c; --ac-ink: #b0145f; --ac-soft: #fdebf4;
+  --ok: #12805c; --ok-soft: #e6f5ee; --warn: #9a6700; --warn-soft: #fff5d6; --bad: #c4231a; --bad-soft: #fdecea; --info: #1f5fbf; --info-soft: #e8f0fc; }
+.ad { min-height: 100vh; background: var(--bg); color: var(--tx); font-size: 15px; }
 .ad * { min-width: 0; }
 .ad a { color: inherit; }
 
@@ -55,6 +56,9 @@
 .ad-btn-accent:hover { background: var(--ac-ink); border-color: var(--ac-ink); }
 .ad-btn-danger { color: var(--bad); }
 .ad-btn-danger:hover { background: var(--bad-soft); border-color: #f3c2bd; }
+.ad-btn-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ad-btn-ok:hover { background: #0e6a4c; border-color: #0e6a4c; }
+.ad-quick { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; padding-left: 0; }
 .ad-btn-wa { background: #25d366; border-color: #25d366; color: #fff; }
 .ad-btn-wa:hover { background: #1fb457; border-color: #1fb457; }
 .ad-btn-sm { min-height: 34px; padding: 0 11px; font-size: 13px; border-radius: 8px; }
@@ -147,7 +151,7 @@ a.ad-kpi:hover { border-color: #cfcfd5; }
 .ad-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
 .ad-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-bottom: 12px; }
 .ad-tabs::-webkit-scrollbar { display: none; }
-.ad-tab { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--bd); background: #fff; font-size: 13.5px; font-weight: 600; color: var(--tx2); white-space: nowrap; }
+.ad-tab { flex-shrink: 0; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--bd); background: #fff; font-size: 13.5px; font-weight: 600; color: var(--tx2); white-space: nowrap; }
 .ad-tab.on { background: var(--tx); border-color: var(--tx); color: #fff; }
 .ad-tab small { opacity: .7; font-weight: 500; margin-left: 4px; }
 .ad-search { flex: 1; min-width: 200px; position: relative; }
@@ -273,7 +277,8 @@ a.ad-kpi:hover { border-color: #cfcfd5; }
 .ad-dialog { background: #fff; border-radius: 16px; padding: 20px; width: min(100%, 440px); box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); animation: adIn .18s ease; }
 .ad-dialog h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
 .ad-dialog p { color: var(--tx2); font-size: 14px; line-height: 1.5; }
-.ad-dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.ad-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+.ad-dialog-actions .ad-btn { flex: 1 1 auto; }
 .ad-copy { display: flex; gap: 6px; margin-top: 10px; }
 .ad-copy input { flex: 1; font-size: 13px; }
 

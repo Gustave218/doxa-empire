@@ -9,7 +9,7 @@ import { EbookCover } from "@/components/Learn";
 import { api, upload, useUi } from "../ui";
 import { Ic } from "../icons";
 import { bytes, usd } from "../lib";
-import { emptyForm, formToPayload, type FormState } from "./form-data";
+import { formToPayload, type FormState } from "./form-data";
 
 const slugify = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70);

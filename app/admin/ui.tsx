@@ -68,7 +68,7 @@ function UiProvider({ children }: { children: React.ReactNode }) {
             <h3 id="ad-dlg-t">{dlg.title}</h3>
             {dlg.text && <p>{dlg.text}</p>}
             <div className="ad-dialog-actions">
-              <button className="ad-btn" onClick={() => close(false)} autoFocus>Annuler</button>
+              <button className="ad-btn" onClick={() => close(false)} autoFocus>Retour</button>
               <button className={`ad-btn ${dlg.danger ? "ad-btn-danger" : "ad-btn-primary"}`} onClick={() => close(true)}>{dlg.ok ?? "Confirmer"}</button>
             </div>
           </div>

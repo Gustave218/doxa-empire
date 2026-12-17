@@ -25,12 +25,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const digital = o.items.some((i) => i.type !== "physical" || i.includes?.length);
   const first = (c.name || "").split(" ")[0];
   const wa = (text: string) => waTo(c.phone, text);
-  const msgPaid = `Bonjour ${first}, ici Doxa Empire. Nous avons bien reçu votre paiement pour la commande ${o.id}. Merci !${digital ? " Vos contenus sont disponibles dans « Mes commandes » sur le site (connectez vous avec votre compte)." : ""}${physical ? " Nous vous contactons pour la livraison." : ""}`;
-  const msgHello = `Bonjour ${first}, ici Doxa Empire au sujet de votre commande ${o.id} (${money(Number(o.total), o.currency)}).`;
+  const total = money(Number(o.total), o.currency);
+  const msgHello = `Bonjour ${first}, ici Doxa Empire au sujet de votre commande ${o.id} (${total}).`;
+  const msgFor: Record<OrderStatus, string> = {
+    pending: msgHello,
+    paid: `Bonjour ${first}, ici Doxa Empire. Nous avons bien reçu votre paiement pour la commande ${o.id}. Merci !${digital ? " Vos cours / ebooks sont disponibles dans « Mes commandes » sur le site." : ""}${physical ? " Nous préparons votre commande et vous contactons pour la livraison." : ""}`,
+    shipped: `Bonjour ${first}, votre commande Doxa Empire ${o.id} est en route. Nous vous appelons pour la remise.`,
+    delivered: `Bonjour ${first}, votre commande Doxa Empire ${o.id} est livrée. Merci pour votre confiance !`,
+    cancelled: `Bonjour ${first}, votre commande Doxa Empire ${o.id} a été annulée. N’hésitez pas à nous écrire pour toute question.`,
+  };
   return (
     <>
       <PageHead title={`Commande ${o.id}`} back={{ href: "/admin/commandes", label: "Commandes" }}
-        sub={<>Passée le {fmtDate(o.created_at, true)} · <span className={`ad-badge ${status}`}>{STATUS_LABEL[status]}</span></>} />
+        sub={<>Passée le {fmtDate(o.created_at, true)} · <span className={`ad-badge ${status}`}>{STATUS_LABEL[status]}</span>{(o.admin_note ?? "").startsWith("Annulée par le client") ? " · annulée par le client" : ""}</>} />
       <div className="ad-cols ad-cols-main">
         <div>
           <section className="ad-card">
@@ -73,8 +80,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </section>
         </div>
         <aside>
-          <OrderActions id={o.id} status={status} note={o.admin_note ?? ""} accountEmail={account?.email ?? ""} customerEmail={c.email ?? ""}
-            digital={digital} waPaid={wa(msgPaid)} />
+          <OrderActions status={status} note={o.admin_note ?? ""} accountEmail={account?.email ?? ""} customerEmail={c.email ?? ""} waNow={wa(msgFor[status])}
+            ctx={{ id: o.id, total, customer: c.name ?? "", physical, digital }} />
           <section className="ad-card">
             <div className="ad-card-head"><h2>Historique</h2></div>
             <dl className="ad-dl">
