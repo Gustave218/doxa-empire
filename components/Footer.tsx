@@ -93,6 +93,7 @@ export function Footer() {
                 <Link href="/travel#students">Étudiants</Link>
                 <Link href="/travel#families">S’installer à Nairobi</Link>
                 <Link href="/travel#families">Vacances à Nairobi</Link>
+                <Link href="/travel#real-estate">Acheter un appartement</Link>
                 <Link href="/travel#enquire">Nous écrire</Link>
               </div>
               <div>

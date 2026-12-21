@@ -1,7 +1,7 @@
 import "server-only";
 import { one, q, tx } from "./db";
 import { readSettings, toProduct, type ProductRow } from "./catalog";
-import { round2, toKes, type Currency } from "@/lib/catalog";
+import { maxQtyOf, minQtyOf, round2, toKes, type Currency } from "@/lib/catalog";
 
 export type OrderItem = { slug: string; name: string; type: string; qty: number; unit: number; unit_usd: number; size?: string; colour?: string; includes?: string[] };
 export type OrderRow = {
@@ -39,7 +39,7 @@ export async function priceOrder(linesIn: LineIn[], currency: Currency, withDeli
     if (!row) continue;
     const p = toProduct(row, settings.usdKesRate);
     const digital = row.type !== "physical";
-    const qty = digital ? 1 : Math.max(1, Math.min(10, Math.floor(Number(l.qty) || 1)));
+    const qty = digital ? 1 : Math.max(minQtyOf(p), Math.min(maxQtyOf(p), Math.floor(Number(l.qty) || 1)));
     const size = !digital && p.sizes?.length ? s(l.size, 20) : undefined;
     if (size && !p.sizes!.some((x) => x.size === size)) continue;
     items.push({

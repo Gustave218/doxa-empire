@@ -86,6 +86,7 @@ export async function normalizeProduct(b: Raw, exceptId?: string): Promise<{ val
     images: [], colours: [], sizes: [], stock: null, badge: sOrNull(b.badge, 30),
     pages: null, cover: null, file_path: null, minutes: null, level: null, chapters: [], thumb: null,
     video_url: null, video_path: null, preview_url: null, preview_path: null,
+    wholesale: false, min_qty: 1,
     active: b.active !== false, position: Number.isInteger(Number(b.position)) ? Math.max(0, Math.min(9999, Number(b.position))) : 0,
   };
 
@@ -110,6 +111,12 @@ export async function normalizeProduct(b: Raw, exceptId?: string): Promise<{ val
       v.stock = stock;
     }
     if (!v.images.length) return { error: "Ajoutez au moins une photo du produit." };
+    if (b.wholesale === true) {
+      const minQty = int(b.min_qty, 2, 100000);
+      if (minQty === null || Number.isNaN(minQty)) return { error: "Vente en gros : indiquez la quantité minimum (au moins 2)." };
+      v.wholesale = true;
+      v.min_qty = minQty;
+    }
   } else {
     v.thumb = thumb;
     v.chapters = list(b.chapters, 80, 200);
@@ -148,7 +155,7 @@ export async function normalizeProduct(b: Raw, exceptId?: string): Promise<{ val
 const COLS: (keyof ProductValues)[] = [
   "slug", "type", "name", "category", "short", "description", "details", "price_usd", "was_usd", "images", "colours", "sizes",
   "stock", "badge", "pages", "cover", "file_path", "minutes", "level", "chapters", "thumb", "video_url", "video_path",
-  "preview_url", "preview_path", "active", "position",
+  "preview_url", "preview_path", "wholesale", "min_qty", "active", "position",
 ];
 const param = (k: keyof ProductValues, v: ProductValues) =>
   k === "sizes" || k === "cover" ? (v[k] === null ? null : JSON.stringify(v[k])) : v[k];

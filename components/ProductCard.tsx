@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./CartProvider";
-import { formatPrice, totalStock, type Product } from "@/lib/catalog";
+import { formatPrice, minQtyOf, totalStock, type Product } from "@/lib/catalog";
 import { BagIcon, CheckIcon, StarIcon } from "./Icons";
 
 export function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
   const { add, currency } = useCart();
   const [added, setAdded] = useState(false);
-  const soldOut = totalStock(p) === 0;
-  const firstSize = p.sizes?.find((s) => s.stock > 0)?.size;
+  const minQ = minQtyOf(p);
+  const firstSize = p.sizes?.find((s) => s.stock >= minQ)?.size;
+  const soldOut = p.sizes?.length ? !firstSize : totalStock(p) < minQ;
   const off = p.was ? Math.round((1 - p.price[currency] / p.was[currency]) * 100) : 0;
 
   function quickAdd() {
-    add({ slug: p.slug, size: firstSize, colour: p.colours?.[0], qty: 1 });
+    add({ slug: p.slug, size: firstSize, colour: p.colours?.[0], qty: minQ });
     setAdded(true);
     setTimeout(() => setAdded(false), 1400);
   }
@@ -40,6 +41,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
           <strong>{formatPrice(p.price, currency)}</strong>
           {p.was && <s className="muted">{formatPrice(p.was, currency)}</s>}
         </p>
+        {p.wholesale && <p className="card-wholesale">En gros · min. {minQ} articles</p>}
         <button className={`btn btn-block add-btn ${added ? "added" : ""}`} onClick={quickAdd} disabled={soldOut}>
           {soldOut ? "Épuisé" : added ? <><CheckIcon size={16} /> Ajouté</> : <><BagIcon size={16} /> Ajouter au panier</>}
         </button>

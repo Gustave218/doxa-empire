@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "À propos", description: "L'histoire
 const VALUES = [
   ["Fait avec soin", "Des perles d'une sandale à la première nuit dans une nouvelle ville, chaque détail compte."],
   ["Le concret d'abord", "Nos cours et ebooks enseignent ce qui marche vraiment sur les marchés kényans, pas de la théorie."],
-  ["Des prix honnêtes", "Des prix clairs en KES et USD. Aucun frais caché au paiement ni à l'arrivée."],
+  ["Des prix honnêtes", "Des prix clairs en dollars (USD). Aucun frais caché au paiement ni à l'arrivée."],
   ["Fiers d'être locaux", "Nous travaillons avec des artisans, hôtes et partenaires kényans que nous connaissons personnellement."],
 ];
 

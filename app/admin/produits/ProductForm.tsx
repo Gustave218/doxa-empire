@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { priceFromUsd, toKes, type Product, type ProductType } from "@/lib/catalog";
+import { priceFromUsd, type Product, type ProductType } from "@/lib/catalog";
 import { ProductCard } from "@/components/ProductCard";
 import { EbookCover } from "@/components/Learn";
 import { api, upload, useUi } from "../ui";
@@ -119,6 +119,8 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
     thumb: type === "video" || f.coverMode === "image" ? f.thumb || undefined : undefined,
     sizes: f.hasSizes && f.sizes.length ? f.sizes.map((s) => ({ size: s.size, stock: Number(s.stock) || 0 })) : undefined,
     stock: !f.hasSizes && f.stock !== "" ? Number(f.stock) : undefined,
+    wholesale: type === "physical" && f.wholesale ? true : undefined,
+    minQty: type === "physical" && f.wholesale ? Number(f.min_qty) || undefined : undefined,
   };
 
   return (
@@ -182,14 +184,14 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
           {/* ---------- price ---------- */}
           <section className="ad-card">
             <p className="ad-section-title">Prix</p>
-            <p className="ad-section-sub">Saisi en dollars. Le site l’affiche aussi en shillings (1 USD = {rate} KES, modifiable dans Paramètres).</p>
+            <p className="ad-section-sub">Saisi et affiché en dollars (USD).</p>
             <div className="ad-grid2">
               <div className="ad-field">
                 <label className="ad-label" htmlFor="f-price">Prix <em>*</em></label>
                 <div className="ad-prefix"><span>USD</span>
                   <input id="f-price" className="ad-input" inputMode="decimal" value={f.price_usd} onChange={(e) => set("price_usd", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" aria-invalid={f.price_usd !== "" && !priceOk} />
                 </div>
-                <span className="ad-hint">{priceOk ? `≈ ${toKes(price, rate).toLocaleString("fr-FR")} KES sur le site` : "Ex. 45 ou 19.99"}</span>
+                <span className="ad-hint">Ex. 45 ou 19.99</span>
               </div>
               <div className="ad-field">
                 <label className="ad-label" htmlFor="f-was">Ancien prix <span className="opt">(barré)</span></label>
@@ -226,6 +228,21 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
                   <div className="ad-field" style={{ maxWidth: 240 }}>
                     <label className="ad-label" htmlFor="f-stock">Quantité en stock</label>
                     <input id="f-stock" className="ad-input" inputMode="numeric" value={f.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} placeholder="Laisser vide = illimité" />
+                  </div>
+                )}
+              </section>
+              <section className="ad-card">
+                <p className="ad-section-title">Vente en gros</p>
+                <p className="ad-section-sub">Le client doit acheter au moins la quantité minimum. C’est indiqué sur la page produit, et la boutique a un filtre « En gros ».</p>
+                <label className="ad-switch" style={{ margin: "6px 0 14px" }}>
+                  <input type="checkbox" checked={f.wholesale} onChange={(e) => setF((s) => ({ ...s, wholesale: e.target.checked, min_qty: e.target.checked && !s.min_qty ? "10" : s.min_qty }))} />
+                  <span className="track" /> Vendre ce produit en gros
+                </label>
+                {f.wholesale && (
+                  <div className="ad-field" style={{ maxWidth: 240 }}>
+                    <label className="ad-label" htmlFor="f-minqty">Quantité minimum <em>*</em></label>
+                    <input id="f-minqty" className="ad-input" inputMode="numeric" value={f.min_qty} onChange={(e) => set("min_qty", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 10" aria-invalid={f.min_qty !== "" && Number(f.min_qty) < 2} />
+                    <span className="ad-hint">Nombre minimum d’articles par commande (au moins 2)</span>
                   </div>
                 )}
               </section>
@@ -347,7 +364,7 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
                 <div style={{ textAlign: "center" }}>
                   <EbookCover p={preview} />
                   <p style={{ fontWeight: 700, marginTop: 12 }}>{preview.name}</p>
-                  <p className="ad-price-line"><strong>{usd(preview.price.USD)}</strong> · {preview.price.KES.toLocaleString("fr-FR")} KES{preview.pages ? ` · ${preview.pages} pages` : ""}</p>
+                  <p className="ad-price-line"><strong>{usd(preview.price.USD)}</strong>{preview.pages ? ` · ${preview.pages} pages` : ""}</p>
                 </div>
               )}
               {type === "video" && (
@@ -356,7 +373,7 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
                   <div className="b">
                     <h3>{preview.name}</h3>
                     <p className="ad-price-line">{f.minutes ? `${f.minutes} min · ` : ""}{f.level || ""}{f.chapters.filter(Boolean).length ? ` · ${f.chapters.filter(Boolean).length} leçons` : ""}</p>
-                    <p className="ad-price-line"><strong>{usd(preview.price.USD)}</strong> · {preview.price.KES.toLocaleString("fr-FR")} KES</p>
+                    <p className="ad-price-line"><strong>{usd(preview.price.USD)}</strong></p>
                   </div>
                 </div>
               )}

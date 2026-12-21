@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCart } from "./CartProvider";
-import { money, productHref } from "@/lib/catalog";
+import { maxQtyOf, minQtyOf, money, productHref } from "@/lib/catalog";
 import { useCatalog } from "./CatalogProvider";
 import { MinusIcon, PlusIcon, TrashIcon, PlayIcon, BookIcon } from "./Icons";
 
@@ -30,14 +30,14 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
             <div className="line-info">
               <Link href={productHref(p)} className="line-name">{p.name}</Link>
               <p className="line-meta">
-                {digital ? (p.type === "video" ? "Cours vidéo" : "Ebook · PDF") : [l.colour, l.size && `Taille ${l.size}`].filter(Boolean).join(" · ")}
+                {digital ? (p.type === "video" ? "Cours vidéo" : "Ebook · PDF") : [l.colour, l.size && `Taille ${l.size}`, p.wholesale && `En gros · min. ${minQtyOf(p)}`].filter(Boolean).join(" · ")}
               </p>
               <div className="line-actions">
                 {digital ? <span className="small muted">Envoyé après paiement</span> : (
                   <div className="qty" role="group" aria-label={`Quantité pour ${p.name}`}>
-                    <button onClick={() => setQty(i, l.qty - 1)} aria-label="Diminuer la quantité" disabled={l.qty <= 1}><MinusIcon /></button>
+                    <button onClick={() => setQty(i, l.qty - 1)} aria-label="Diminuer la quantité" disabled={l.qty <= minQtyOf(p)}><MinusIcon /></button>
                     <span aria-live="polite">{l.qty}</span>
-                    <button onClick={() => setQty(i, l.qty + 1)} aria-label="Augmenter la quantité" disabled={l.qty >= 10}><PlusIcon /></button>
+                    <button onClick={() => setQty(i, l.qty + 1)} aria-label="Augmenter la quantité" disabled={l.qty >= maxQtyOf(p)}><PlusIcon /></button>
                   </div>
                 )}
                 <button className="line-remove" onClick={() => remove(i)} aria-label={`Retirer ${p.name}`}><TrashIcon size={16} />{!compact && " Retirer"}</button>

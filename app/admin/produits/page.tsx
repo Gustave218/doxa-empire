@@ -26,10 +26,11 @@ export default async function ProductsPage() {
     sizes: r.sizes.length,
     missing: r.type === "ebook" && !r.file_path ? "PDF manquant" : r.type === "video" && !r.video_url && !r.video_path ? "Vidéo manquante" : null,
     sold: soldBy.get(r.slug) ?? 0,
+    wholesale: r.type === "physical" && !!r.wholesale, minQty: Number(r.min_qty) || 1,
   }));
   return (
     <>
-      <PageHead title="Produits" sub={`${items.filter((i) => i.active).length} en ligne · ${items.length} au total · prix saisis en USD (1 USD = ${settings.usdKesRate} KES)`}>
+      <PageHead title="Produits" sub={`${items.filter((i) => i.active).length} en ligne · ${items.length} au total · prix en USD`}>
         <Link href="/admin/produits/nouveau" className="ad-btn ad-btn-accent"><Ic.plus size={16} /> Ajouter</Link>
       </PageHead>
       <ProductsTable items={items} rate={settings.usdKesRate} />

@@ -13,7 +13,7 @@ const SERVICES = [
   { href: "/shop", n: "01", t: "Shop", d: "Découvrez nos produits de qualité : robes élégantes, sandales en cuir et sandales maasaï faites main.", img: "/brand/doxa-empire-logo.webp", tone: "c-shop", cta: "Découvrir la sélection" },
   { href: "/coaching", n: "02", t: "Coaching", d: "Cours vidéo pour vendre en ligne, faire du marketing et importer.", img: "/thumbs/vendre.jpg", tone: "c-coach", cta: "Voir un extrait" },
   { href: "/ebooks", n: "03", t: "Ebooks", d: "Des guides courts et pratiques à lire ce soir et appliquer demain.", img: null, tone: "c-books", cta: "Parcourir la bibliothèque" },
-  { href: "/travel", n: "04", t: "Voyage et installation", d: "Accueil à l'aéroport, logement et vacances à Nairobi pour étudiants et familles.", img: "/travel/plane.jpg", tone: "c-travel", cta: "Préparer votre arrivée" },
+  { href: "/travel", n: "04", t: "Voyage et installation", d: "Accueil à l'aéroport, logement et vacances à Nairobi pour étudiants et familles, et aide pour acheter un appartement au Kenya.", img: "/travel/plane.jpg", tone: "c-travel", cta: "Préparer votre arrivée" },
 ];
 
 const QUOTES = [
@@ -142,7 +142,7 @@ export default async function Home() {
           <p className="eyebrow gold">Voyage et installation</p>
           <h2 className="serif h2">Karibu Nairobi</h2>
           <p>Étudiants, familles qui s’installent et vacanciers à Nairobi. Accueil à l’aéroport, logement, carte SIM et banque.</p>
-          <ul className="duo-tags"><li>Étudiants</li><li>Installation</li><li>Vacances</li><li>Accueil aéroport</li><li>Logement</li></ul>
+          <ul className="duo-tags"><li>Étudiants</li><li>Installation</li><li>Vacances</li><li>Accueil aéroport</li><li>Logement</li><li>Immobilier</li></ul>
           <span className="link-arrow light">Préparer votre arrivée</span>
         </Link>
       </section>

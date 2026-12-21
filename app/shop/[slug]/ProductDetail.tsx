@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { formatPrice, money } from "@/lib/catalog";
+import { formatPrice, maxQtyOf, minQtyOf, money } from "@/lib/catalog";
 import { useCatalog } from "@/components/CatalogProvider";
 import { useCart } from "@/components/CartProvider";
 import { BagIcon, CheckIcon, MinusIcon, PlusIcon, StarIcon, TruckIcon, ReturnIcon, ShieldIcon } from "@/components/Icons";
@@ -16,12 +16,17 @@ export function ProductDetail({ slug }: { slug: string }) {
   const [img, setImg] = useState(0);
   const [size, setSize] = useState<string | undefined>();
   const [colour, setColour] = useState(p.colours?.[0]);
-  const [qty, setQty] = useState(1);
+  // Wholesale products start at their minimum quantity.
+  const minQ = minQtyOf(p);
+  const [qty, setQty] = useState(minQ);
   const [err, setErr] = useState("");
   const [added, setAdded] = useState(false);
   // Stock of the chosen size, or of the product itself when it has no sizes (undefined = not tracked).
-  const stockFor = p.sizes?.length ? p.sizes.find((s) => s.stock > 0 && s.size === size)?.stock ?? 10 : Math.min(p.stock ?? 10, 10);
-  const soldOut = p.sizes?.length ? p.sizes.every((s) => s.stock === 0) : p.stock === 0;
+  const stockFor = p.wholesale
+    ? (p.sizes?.length ? p.sizes.find((s) => s.size === size)?.stock ?? maxQtyOf(p) : p.stock ?? maxQtyOf(p))
+    : p.sizes?.length ? p.sizes.find((s) => s.stock > 0 && s.size === size)?.stock ?? 10 : Math.min(p.stock ?? 10, 10);
+  const soldOut = p.sizes?.length ? p.sizes.every((s) => s.stock < minQ) : p.stock !== undefined && p.stock < minQ;
+  const setQtyIn = (n: number) => setQty(Math.max(minQ, Math.min(stockFor, Math.floor(n) || minQ)));
 
   function check() {
     if (p.sizes?.length && !size) { setErr("Veuillez choisir une taille."); document.getElementById("sizes")?.focus(); return false; }
@@ -29,6 +34,7 @@ export function ProductDetail({ slug }: { slug: string }) {
   }
   function addToBag() {
     if (!check()) return;
+    if (qty < minQ) { setQty(minQ); return; }
     add({ slug, size, colour, qty });
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);
@@ -66,6 +72,9 @@ export function ProductDetail({ slug }: { slug: string }) {
           {p.was && <s>{formatPrice(p.was, currency)}</s>}
           {p.was && <span className="save">Économisez {money(p.was[currency] - p.price[currency], currency)}</span>}
         </p>
+        {p.wholesale && (
+          <p className="pdp-wholesale"><BagIcon size={16} /><span>Vente en gros · minimum <strong>{minQ}</strong> articles par commande</span></p>
+        )}
         <p className="pdp-short">{p.short}</p>
 
         {p.colours && p.colours.length > 1 && (
@@ -82,8 +91,8 @@ export function ProductDetail({ slug }: { slug: string }) {
             <p className="opt-label">Taille{size && <> : <strong>{size}</strong></>}</p>
             <div className="opt-row" id="sizes" tabIndex={-1} role="radiogroup" aria-label="Taille" aria-invalid={!!err}>
               {p.sizes.map((s) => (
-                <button key={s.size} role="radio" aria-checked={size === s.size} disabled={s.stock === 0}
-                  className={`size ${size === s.size ? "on" : ""}`} onClick={() => { setSize(s.size); setErr(""); setQty(1); }}>
+                <button key={s.size} role="radio" aria-checked={size === s.size} disabled={s.stock < minQ}
+                  className={`size ${size === s.size ? "on" : ""}`} onClick={() => { setSize(s.size); setErr(""); setQty(minQ); }}>
                   {s.size}
                 </button>
               ))}
@@ -97,8 +106,11 @@ export function ProductDetail({ slug }: { slug: string }) {
 
         <div className="buy-row">
           <div className="qty big" role="group" aria-label="Quantité">
-            <button onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1} aria-label="Diminuer la quantité"><MinusIcon /></button>
-            <span aria-live="polite">{qty}</span>
+            <button onClick={() => setQty((q) => Math.max(minQ, q - 1))} disabled={qty <= minQ} aria-label="Diminuer la quantité"><MinusIcon /></button>
+            {p.wholesale
+              ? <input type="number" inputMode="numeric" min={minQ} value={qty} aria-label="Quantité"
+                  onChange={(e) => setQty(Number(e.target.value) || 0)} onBlur={() => setQtyIn(qty)} />
+              : <span aria-live="polite">{qty}</span>}
             <button onClick={() => setQty((q) => Math.min(stockFor, q + 1))} disabled={qty >= stockFor} aria-label="Augmenter la quantité"><PlusIcon /></button>
           </div>
           <button className={`btn grow add-btn ${added ? "added" : ""}`} onClick={addToBag} disabled={soldOut}>

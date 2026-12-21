@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryForm } from "./EnquiryForm";
-import { CapIcon, HomeIcon, PlaneIcon, PhoneIcon, CardIcon, PinIcon, ShieldIcon, ChatIcon, CheckIcon, ArrowIcon } from "@/components/Icons";
+import { BuildingIcon, CapIcon, HomeIcon, PlaneIcon, PhoneIcon, CardIcon, PinIcon, ShieldIcon, ChatIcon, CheckIcon, ArrowIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Voyager et s'installer à Nairobi",
-  description: "Deux formules d'accompagnement à Nairobi : installation des familles pendant un mois et accompagnement des étudiants, de l'université au logement.",
+  description: "Accompagnement à Nairobi pour les familles et les étudiants, et aide pour acheter un appartement au Kenya.",
 };
 
 const AUDIENCES = [
@@ -18,8 +18,14 @@ const AUDIENCES = [
   {
     id: "students", Icon: CapIcon, title: "Étudiants", tone: "t1",
     lede: "Vous venez étudier à Nairobi ? Nous vous accompagnons de la recherche d'université jusqu'à votre installation sur place.",
-    price: "700 USD",
+    price: "500 USD",
     items: ["Recherche d'universités et de programmes adaptés", "Accompagnement pour l'admission et les documents", "Aide à la demande de Student Pass (permis étudiant)", "Recherche et réservation d'un logement étudiant", "Accueil à l'aéroport et aide pour la carte SIM", "Conseils pratiques pour bien démarrer la vie étudiante à Nairobi"],
+  },
+  {
+    id: "real-estate", Icon: BuildingIcon, title: "Immobilier : acheter un appartement", tone: "t3",
+    lede: "Vous souhaitez acheter un appartement au Kenya ? Nous vous aidons à trouver le bon bien et vous accompagnons à chaque étape de l'achat.",
+    price: "Sur devis",
+    items: ["Recherche d'appartements selon votre budget et le quartier souhaité", "Organisation des visites, sur place ou en vidéo", "Aide pour vérifier les documents du bien et du vendeur", "Mise en relation avec un avocat et un notaire de confiance", "Accompagnement pour la négociation et l'achat", "Suivi jusqu'à la remise des clés"],
   },
 ];
 
@@ -31,6 +37,7 @@ const SERVICES = [
   { Icon: ShieldIcon, t: "Visa et permis", d: "Conseils et accompagnement dans les démarches de visa et de permis étudiant." },
   { Icon: PinIcon, t: "Découverte de Nairobi", d: "Repères utiles : transports, marchés, commerces, services et conseils pratiques." },
   { Icon: CapIcon, t: "Études", d: "Recherche d'universités, de programmes et accompagnement à l'admission." },
+  { Icon: BuildingIcon, t: "Immobilier", d: "Aide pour acheter un appartement au Kenya, de la recherche à la remise des clés." },
   { Icon: ChatIcon, t: "Un contact sur place", d: "Un hôte local à votre écoute pour vous guider pendant votre installation." },
 ];
 
@@ -42,10 +49,11 @@ const STEPS = [
 ];
 
 const FAQ = [
-  ["À qui s'adressent ces formules ?", "La formule Familles, nouveaux arrivants et vacanciers s'adresse aux personnes qui viennent à Nairobi pour s'installer ou passer des vacances. La formule Étudiants accompagne celles et ceux qui viennent y poursuivre leurs études. Nous intervenons uniquement à Nairobi."],
+  ["À qui s'adressent ces formules ?", "La formule Familles, nouveaux arrivants et vacanciers s'adresse aux personnes qui viennent à Nairobi pour s'installer ou passer des vacances. La formule Étudiants accompagne celles et ceux qui viennent y poursuivre leurs études. Pour ces deux formules, nous intervenons uniquement à Nairobi. La formule Immobilier aide à acheter un appartement au Kenya."],
   ["Le visa ou le permis étudiant est-il garanti ?", "Non. La décision appartient aux autorités compétentes. Nous vous accompagnons dans les démarches et vous aidons à préparer vos documents."],
-  ["Que comprend la formule à 500 USD ?", "Elle comprend un accompagnement d'un mois pour les démarches d'installation, notamment le logement, l'accueil à l'aéroport, la carte SIM et les achats essentiels pour la maison."],
-  ["Que comprend la formule à 700 USD ?", "Elle comprend l'accompagnement pour rechercher une université, préparer l'admission et la demande de Student Pass, ainsi que trouver un logement étudiant et organiser l'arrivée."],
+  ["Que comprend la formule Familles (500 USD) ?", "Elle comprend un accompagnement d'un mois pour les démarches d'installation, notamment le logement, l'accueil à l'aéroport, la carte SIM et les achats essentiels pour la maison."],
+  ["Que comprend la formule Étudiants (500 USD) ?", "Elle comprend l'accompagnement pour rechercher une université, préparer l'admission et la demande de Student Pass, ainsi que trouver un logement étudiant et organiser l'arrivée."],
+  ["Combien coûte l'accompagnement immobilier ?", "Le prix dépend du bien recherché et de l'accompagnement souhaité. Envoyez-nous votre demande : nous vous faisons un devis avant de commencer."],
 ];
 
 export default function TravelPage() {
@@ -62,7 +70,7 @@ export default function TravelPage() {
             <Link href="#services" className="btn btn-ghost-light">Tous les services</Link>
           </div>
           <ul className="travel-proof">
-            <li><strong>2</strong><span>formules d&apos;accompagnement</span></li>
+            <li><strong>3</strong><span>formules d&apos;accompagnement</span></li>
             <li><strong>1 mois</strong><span>d&apos;accompagnement famille</span></li>
             <li><strong>Nairobi</strong><span>un hôte local à vos côtés</span></li>
           </ul>

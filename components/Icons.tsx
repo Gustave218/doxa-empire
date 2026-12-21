@@ -71,6 +71,9 @@ export const CardIcon = ({ size, className }: P) => (
 export const HomeIcon = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>
 );
+export const BuildingIcon = ({ size, className }: P) => (
+  <svg {...base(size)} className={className}><path d="M4 21V5l8-2v18" /><path d="M12 8h8v13" /><path d="M2 21h20" /><path d="M7.5 8h1M7.5 12h1M7.5 16h1M15.5 12h1M15.5 16h1" /></svg>
+);
 export const CapIcon = ({ size, className }: P) => (
   <svg {...base(size)} className={className}><path d="m2 9 10-5 10 5-10 5L2 9Z" /><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6" /></svg>
 );

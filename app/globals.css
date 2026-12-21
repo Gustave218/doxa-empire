@@ -185,6 +185,10 @@ em { font-style: normal; }
 .qty span { min-width: 26px; text-align: center; font-weight: 600; font-size: 14px; }
 .qty.big button { width: 48px; height: 50px; }
 .qty.big span { min-width: 30px; }
+.qty input { width: 64px; border: 0; background: none; text-align: center; font: inherit; font-weight: 600; font-size: 15px; -moz-appearance: textfield; appearance: textfield; }
+.qty input::-webkit-outer-spin-button, .qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pdp-wholesale { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: 999px; background: var(--ivory); border: 1px solid var(--line); font-size: 14px; }
+.card-wholesale { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
 
 /* ---------- Product cards ---------- */
 .grid-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
@@ -377,7 +381,7 @@ em { font-style: normal; }
 .check { display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; background: var(--white); cursor: pointer; }
 .check:has(input:checked) { border-color: var(--ink); background: var(--ivory); }
 .check input { accent-color: var(--ink); }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ivory); border-radius: 999px; padding: 4px; gap: 4px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--ivory); border-radius: 999px; padding: 4px; gap: 4px; }
 .seg button { border: 0; background: none; border-radius: 999px; padding: 10px 6px; font-size: 13px; font-weight: 500; color: var(--muted); }
 .seg button.on { background: var(--white); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 .hp { position: absolute; left: -9999px; }

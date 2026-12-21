@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { toKes, type ProductType } from "@/lib/catalog";
+import { type ProductType } from "@/lib/catalog";
 import { api, useUi } from "../ui";
 import { Ic } from "../icons";
 import { usd } from "../lib";
@@ -11,6 +11,7 @@ import { usd } from "../lib";
 export type ListItem = {
   id: string; slug: string; type: ProductType; name: string; category: string | null; active: boolean; position: number;
   priceUsd: number; wasUsd: number | null; image: string | null; stock: number | null; sizes: number; missing: string | null; sold: number;
+  wholesale: boolean; minQty: number;
 };
 
 const TYPES: { key: "all" | ProductType; label: string }[] = [
@@ -102,11 +103,12 @@ export function ProductsTable({ items, rate }: { items: ListItem[]; rate: number
                     <span className="t">{p.name}</span>
                     <span className="s">
                       {TYPE_LABEL[p.type]}{p.category ? ` · ${p.category}` : ""} · <strong style={{ color: "var(--tx)" }}>{usd(p.priceUsd)}</strong>
-                      {" "}({toKes(p.priceUsd, rate).toLocaleString("fr-FR")} KES){p.wasUsd ? <> · <s>{usd(p.wasUsd)}</s></> : null}
+                      {p.wasUsd ? <> · <s>{usd(p.wasUsd)}</s></> : null}
                     </span>
                     <span style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 5 }}>
                       <span className={`ad-badge ${p.active ? "on" : "off"}`}>{p.active ? "En ligne" : "Masqué"}</span>
                       {p.stock !== null && <span className={`ad-badge ${p.stock === 0 ? "low" : p.stock <= 3 ? "pending" : "plain"}`}>{p.stock === 0 ? "Épuisé" : `${p.stock} en stock`}{p.sizes ? ` · ${p.sizes} tailles` : ""}</span>}
+                      {p.wholesale && <span className="ad-badge plain">En gros · min. {p.minQty}</span>}
                       {p.missing && <span className="ad-badge low">{p.missing}</span>}
                       {p.sold > 0 && <span className="ad-badge plain">{p.sold} vendu{p.sold > 1 ? "s" : ""}</span>}
                     </span>

@@ -11,6 +11,7 @@ export type ProductRow = {
   sizes: { size: string; stock: number }[]; stock: number | null; badge: string | null; pages: number | null;
   cover: Product["cover"] | null; file_path: string | null; minutes: number | null; level: string | null; chapters: string[];
   thumb: string | null; video_url: string | null; video_path: string | null; preview_url: string | null; preview_path: string | null;
+  wholesale: boolean; min_qty: number;
   active: boolean; position: number; created_at: string; updated_at: string;
 };
 
@@ -45,6 +46,7 @@ export function toProduct(r: ProductRow, rate: number): Product {
   if (r.colours?.length) p.colours = r.colours;
   if (r.sizes?.length) p.sizes = r.sizes;
   if (r.stock !== null && r.stock !== undefined) p.stock = r.stock;
+  if (r.type === "physical" && r.wholesale) { p.wholesale = true; p.minQty = Math.max(1, Number(r.min_qty) || 1); }
   if (r.badge) p.badge = r.badge;
   if (r.pages) p.pages = r.pages;
   if (r.cover) p.cover = r.cover;

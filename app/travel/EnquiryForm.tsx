@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { CheckIcon } from "@/components/Icons";
 
-const TYPES = ["Étudiant", "Installation", "Vacances"] as const;
-const SERVICES = ["Accueil à l'aéroport", "Logement", "SIM et M-Pesa", "Compte bancaire", "Inscription scolaire", "Aide visa et permis", "Visites et sorties à Nairobi", "Découverte de Nairobi", "Autre chose"];
+const TYPES = ["Étudiant", "Installation", "Vacances", "Immobilier"] as const;
+const SERVICES = ["Accueil à l'aéroport", "Logement", "SIM et M-Pesa", "Compte bancaire", "Inscription scolaire", "Aide visa et permis", "Visites et sorties à Nairobi", "Découverte de Nairobi", "Achat d'un appartement", "Autre chose"];
 
 export function EnquiryForm() {
   const [type, setType] = useState<(typeof TYPES)[number]>("Étudiant");

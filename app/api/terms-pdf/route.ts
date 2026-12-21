@@ -22,7 +22,7 @@ const paragraphs = [
   "Les cours video et les ebooks sont livres des la confirmation du paiement. Ils sont reserves a votre usage personnel : il est interdit de les partager, revendre ou distribuer sans autorisation ecrite.",
   "",
   "SERVICES DE VOYAGE, D'INSTALLATION ET POUR ETUDIANTS",
-  "Doxa Empire propose une formule Familles, nouveaux arrivants et vacanciers a 500 USD, avec un accompagnement pendant un mois, et une formule Etudiants a 700 USD. Le contenu precis, les delais et les services inclus sont confirmes avec le client avant paiement.",
+  "Doxa Empire propose une formule Familles, nouveaux arrivants et vacanciers a 500 USD, avec un accompagnement pendant un mois, et une formule Etudiants a 500 USD. Doxa Empire propose aussi un accompagnement pour acheter un appartement au Kenya, sur devis. Le contenu precis, les delais et les services inclus sont confirmes avec le client avant paiement.",
   "Selon la formule choisie, l'accompagnement peut inclure la reservation d'un logement, l'accueil a l'aeroport, l'aide pour obtenir une carte SIM, l'accompagnement dans les demarches de visa ou de permis etudiant, les achats essentiels pour la maison, les courses au supermarche, la recherche d'universite, l'aide a l'admission et l'accompagnement pour l'installation.",
   "",
   "DUREE DE L'ACCOMPAGNEMENT",

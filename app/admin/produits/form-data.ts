@@ -14,6 +14,7 @@ export type FormState = {
   minutes: string; level: string; chapters: string[];
   previewMode: "url" | "file"; preview_url: string; preview_path: string;
   videoMode: "url" | "file"; video_url: string; video_path: string;
+  wholesale: boolean; min_qty: string;
   active: boolean; position: string;
 };
 
@@ -26,6 +27,7 @@ export function emptyForm(type: ProductType | null): FormState {
     minutes: "", level: "Débutant", chapters: [],
     previewMode: "url", preview_url: "", preview_path: "",
     videoMode: "url", video_url: "", video_path: "",
+    wholesale: false, min_qty: "",
     active: true, position: "0",
   };
 }
@@ -46,6 +48,7 @@ export function rowToForm(r: ProductRow): FormState {
     minutes: n(r.minutes), level: r.level ?? "", chapters: r.chapters ?? [],
     previewMode: r.preview_path && !r.preview_url ? "file" : "url", preview_url: r.preview_url ?? "", preview_path: r.preview_path ?? "",
     videoMode: r.video_path && !r.video_url ? "file" : "url", video_url: r.video_url ?? "", video_path: r.video_path ?? "",
+    wholesale: !!r.wholesale, min_qty: r.wholesale ? String(r.min_qty) : "",
     active: r.active, position: String(r.position),
   };
 }
@@ -63,6 +66,7 @@ export function formToPayload(f: FormState) {
     file_path: f.file_path, minutes: f.minutes, level: f.level, chapters: clean(f.chapters),
     preview_url: f.previewMode === "url" ? f.preview_url : "", preview_path: f.previewMode === "file" ? f.preview_path : "",
     video_url: f.videoMode === "url" ? f.video_url : "", video_path: f.videoMode === "file" ? f.video_path : "",
+    wholesale: f.type === "physical" && f.wholesale, min_qty: f.type === "physical" && f.wholesale ? f.min_qty : "",
     active: f.active, position: Number(f.position) || 0,
   };
 }

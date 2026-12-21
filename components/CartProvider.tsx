@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { type Currency } from "@/lib/catalog";
+import { maxQtyOf, minQtyOf, type Currency } from "@/lib/catalog";
 import { useCatalog } from "./CatalogProvider";
 
 export type CartLine = { slug: string; size?: string; colour?: string; qty: number };
@@ -36,7 +36,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("doxa-bag") || "null");
-      if (Array.isArray(saved?.lines)) setLines(saved.lines.filter((l: CartLine) => bySlug(l.slug)));
+      if (Array.isArray(saved?.lines)) setLines(saved.lines.filter((l: CartLine) => bySlug(l.slug)).map((l: CartLine) => {
+        const p = bySlug(l.slug);
+        return p?.type === "physical" ? { ...l, qty: Math.max(minQtyOf(p), Math.min(maxQtyOf(p), Number(l.qty) || 1)) } : l;
+      }));
     } catch {}
     setReady(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- restore the saved bag once, on mount
@@ -56,6 +59,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (p.type === "physical") hasPhysical = true;
     }
     const delivery = !hasPhysical || subtotal >= FREE_DELIVERY_FROM[currency] ? 0 : DELIVERY[currency];
+    // Quantity limits per product (wholesale products have a minimum).
+    const clamp = (slug: string, qty: number) => {
+      const p = bySlug(slug);
+      return Math.max(minQtyOf(p), Math.min(maxQtyOf(p), qty));
+    };
     return {
       lines, currency, setCurrency, open, setOpen, ready,
       subtotal, delivery, total: subtotal + delivery, hasPhysical,
@@ -67,14 +75,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           if (i >= 0) {
             if (digital) return prev;
             const next = [...prev];
-            next[i] = { ...next[i], qty: Math.min(10, next[i].qty + l.qty) };
+            next[i] = { ...next[i], qty: clamp(l.slug, next[i].qty + l.qty) };
             return next;
           }
-          return [...prev, { ...l, qty: digital ? 1 : l.qty }];
+          return [...prev, { ...l, qty: digital ? 1 : clamp(l.slug, l.qty) }];
         });
         setOpen(true);
       },
-      setQty: (i, qty) => setLines((prev) => prev.map((p, j) => (j === i ? { ...p, qty: Math.max(1, Math.min(10, qty)) } : p))),
+      setQty: (i, qty) => setLines((prev) => prev.map((p, j) => (j === i ? { ...p, qty: clamp(p.slug, qty) } : p))),
       remove: (i) => setLines((prev) => prev.filter((_, j) => j !== i)),
       clear: () => setLines([]),
     };

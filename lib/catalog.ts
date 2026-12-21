@@ -1,6 +1,6 @@
 // Catalogue types and pure helpers, shared by server and client code.
 // The products themselves live in the database (table `products`); prices are
-// entered in USD and shown in KES with the exchange rate from the settings.
+// entered and shown in USD.
 
 export type Currency = "KES" | "USD";
 export type ProductType = "physical" | "ebook" | "video";
@@ -23,6 +23,9 @@ export type Product = {
   sizes?: { size: string; stock: number }[];
   /** physical product without sizes: units in stock (undefined = not tracked) */
   stock?: number;
+  /** sold wholesale ("en gros"): at least `minQty` units per order */
+  wholesale?: boolean;
+  minQty?: number;
   badge?: string;
   rating?: number;
   reviews?: number;
@@ -72,6 +75,10 @@ export const freeDeliveryFrom = (s: SiteSettings): Price => priceFromUsd(s.freeD
 
 export const totalStock = (p: Product) =>
   p.sizes?.length ? p.sizes.reduce((n, s) => n + s.stock, 0) : p.stock ?? Infinity;
+
+/** Quantity limits for one cart line: wholesale products start at their minimum. */
+export const minQtyOf = (p?: Pick<Product, "wholesale" | "minQty">) => (p?.wholesale && p.minQty && p.minQty > 1 ? p.minQty : 1);
+export const maxQtyOf = (p?: Pick<Product, "wholesale">) => (p?.wholesale ? 100000 : 10);
 
 export const productHref = (p: Pick<Product, "slug" | "type">) =>
   p.type === "physical" ? `/shop/${p.slug}` : p.type === "ebook" ? `/ebooks/${p.slug}` : `/coaching#${p.slug}`;
