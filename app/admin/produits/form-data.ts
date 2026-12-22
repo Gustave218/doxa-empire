@@ -22,7 +22,7 @@ export function emptyForm(type: ProductType | null): FormState {
   return {
     type, name: "", slug: "", slugTouched: false, category: "", badge: "", short: "", description: "",
     details: [], price_usd: "", was_usd: "",
-    images: [], colours: [], hasSizes: true, sizes: [], stock: "",
+    images: [], colours: [], hasSizes: false, sizes: [], stock: "",
     pages: "", coverMode: "image", cover: { ...DEFAULT_COVER }, thumb: "", file_path: "",
     minutes: "", level: "Débutant", chapters: [],
     previewMode: "url", preview_url: "", preview_path: "",
@@ -54,10 +54,18 @@ export function rowToForm(r: ProductRow): FormState {
 }
 
 /** What the API expects. */
+/** Empty "Résumé": use the start of the description (first sentence, max 240 characters). */
+export function autoShort(description: string) {
+  const text = description.replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  const first = text.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? text;
+  return first.length <= 240 ? first : first.slice(0, 237).replace(/\s+\S*$/, "") + "…";
+}
+
 export function formToPayload(f: FormState) {
   const clean = (a: string[]) => a.map((x) => x.trim()).filter(Boolean);
   return {
-    type: f.type, name: f.name, slug: f.slug, category: f.category, badge: f.badge, short: f.short, description: f.description,
+    type: f.type, name: f.name, slug: f.slug, category: f.category, badge: f.badge, short: f.short.trim() || autoShort(f.description), description: f.description,
     details: clean(f.details), price_usd: f.price_usd, was_usd: f.was_usd,
     images: f.images, colours: clean(f.colours),
     sizes: f.type === "physical" && f.hasSizes ? f.sizes.filter((s) => s.size.trim()).map((s) => ({ size: s.size.trim(), stock: s.stock === "" ? 0 : Number(s.stock) })) : [],

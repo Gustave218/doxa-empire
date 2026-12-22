@@ -54,6 +54,15 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
   const priceOk = f.price_usd !== "" && Number.isFinite(price) && price >= 0;
   const off = priceOk && was > price ? Math.round((1 - price / was) * 100) : 0;
   const slug = f.slugTouched ? f.slug : slugify(f.name);
+  // "Plus d'options": folded by default; the button says how many are filled
+  const [more, setMore] = useState(false);
+  const filledExtras = [
+    f.was_usd, f.badge, f.short,
+    f.type === "physical" && f.colours.length, f.type === "physical" && f.details.some((d) => d.trim()), f.type === "physical" && f.wholesale,
+    f.type === "ebook" && f.pages, f.type !== "physical" && f.chapters.some((c) => c.trim()), f.type === "ebook" && f.coverMode === "drawn",
+    f.type === "video" && f.minutes, f.type === "video" && f.level, f.type === "video" && (f.preview_url || f.preview_path),
+    f.slugTouched && f.slug !== slugify(f.name), f.position !== "0" && f.position !== "",
+  ].filter(Boolean).length;
 
   // ---------- type picker (new product) ----------
   if (!f.type) {
@@ -127,231 +136,247 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
     <form onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
       <div className="ad-cols ad-cols-main">
         <div>
+          {/* Simple form for the client: only what's needed is shown; everything
+              optional is folded under "Plus d'options" (same fields as before). */}
+
+          {/* ---------- photos (shop) ---------- */}
+          {type === "physical" && (
+            <section className="ad-card">
+              <p className="ad-section-title">Photos <em style={{ color: "var(--ac)", fontStyle: "normal" }}>*</em></p>
+              <p className="ad-section-sub">La 1re photo est la principale.</p>
+              <Gallery images={f.images} onChange={(v) => set("images", v)} busy={busyUpload} />
+            </section>
+          )}
+
           {/* ---------- essentials ---------- */}
           <section className="ad-card">
-            <p className="ad-section-title">{TYPE_INFO[type].title} · informations</p>
-            <p className="ad-section-sub">{type === "physical" ? "Ce qui s’affiche sur la carte produit et en haut de la page produit." : type === "video" ? "Ce qui s’affiche sur la carte du cours (page Coaching)." : "Ce qui s’affiche sur la page de l’ebook."}</p>
-
+            <p className="ad-section-title">{TYPE_INFO[type].title}</p>
             <div className="ad-field">
               <label className="ad-label" htmlFor="f-name">Nom <em>*</em></label>
               <input id="f-name" className="ad-input" value={f.name} maxLength={140} onChange={(e) => set("name", e.target.value)}
-                placeholder={type === "physical" ? "Ex. Robe wax longue à manches bouffantes" : type === "video" ? "Ex. Vendre sur TikTok en 30 jours" : "Ex. Le guide de l’import Chine → Kenya"} required />
+                placeholder={type === "physical" ? "Ex. Robe wax longue" : type === "video" ? "Ex. Vendre sur TikTok en 30 jours" : "Ex. Le guide de l’import Chine → Kenya"} required />
             </div>
-
-            {type === "physical" && (
-              <div className="ad-grid2">
+            <div className={type === "physical" ? "ad-grid2" : undefined}>
+              <div className="ad-field">
+                <label className="ad-label" htmlFor="f-price">Prix en dollars <em>*</em></label>
+                <div className="ad-prefix"><span>USD</span>
+                  <input id="f-price" className="ad-input" inputMode="decimal" value={f.price_usd} onChange={(e) => set("price_usd", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" aria-invalid={f.price_usd !== "" && !priceOk} />
+                </div>
+              </div>
+              {type === "physical" && (
                 <div className="ad-field">
                   <label className="ad-label" htmlFor="f-cat">Catégorie</label>
                   <input id="f-cat" className="ad-input" list="f-cats" value={f.category} maxLength={60} onChange={(e) => set("category", e.target.value)} placeholder="Robes, Sandales…" />
                   <datalist id="f-cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
-                  <span className="ad-hint">Sert de filtre dans la boutique.</span>
                 </div>
-                <div className="ad-field">
-                  <label className="ad-label" htmlFor="f-badge">Étiquette <span className="opt">(option)</span></label>
-                  <input id="f-badge" className="ad-input" list="f-badges" value={f.badge} maxLength={30} onChange={(e) => set("badge", e.target.value)} placeholder="Nouveau…" />
-                  <datalist id="f-badges">{BADGES.map((c) => <option key={c} value={c} />)}</datalist>
-                  <span className="ad-hint">{off ? `Remplacée par « -${off}% » tant qu’il y a un ancien prix.` : "Petit badge sur la photo."}</span>
-                </div>
-              </div>
-            )}
-            {type !== "physical" && (
-              <div className="ad-field">
-                <label className="ad-label" htmlFor="f-badge">Étiquette <span className="opt">(option)</span></label>
-                <input id="f-badge" className="ad-input" list="f-badges" value={f.badge} maxLength={30} onChange={(e) => set("badge", e.target.value)} placeholder="Nouveau, Best-seller…" />
-                <datalist id="f-badges">{BADGES.map((c) => <option key={c} value={c} />)}</datalist>
-              </div>
-            )}
-
-            <div className="ad-field">
-              <label className="ad-label" htmlFor="f-short">Résumé en une phrase</label>
-              <input id="f-short" className="ad-input" value={f.short} maxLength={240} onChange={(e) => set("short", e.target.value)}
-                placeholder={type === "physical" ? "Robe légère en coton, coupe ample." : "Ce que l’acheteur saura faire à la fin."} />
-              <span className="ad-counter">{f.short.length}/240</span>
+              )}
             </div>
             <div className="ad-field">
               <label className="ad-label" htmlFor="f-desc">Description</label>
               <textarea id="f-desc" className="ad-textarea" value={f.description} maxLength={6000} onChange={(e) => set("description", e.target.value)}
-                placeholder={type === "physical" ? "Matière, coupe, occasion, sensations au porter…" : "Pour qui, ce qu’il contient, le résultat attendu…"} />
-            </div>
-            {type === "physical" && (
-              <div className="ad-field">
-                <span className="ad-label">Points clés <span className="opt">(liste « Détails » de la page produit)</span></span>
-                <ListEditor items={f.details} onChange={(v) => set("details", v)} max={20} placeholder="Ex. 100 % coton" addLabel="Ajouter un point" />
-              </div>
-            )}
-          </section>
-
-          {/* ---------- price ---------- */}
-          <section className="ad-card">
-            <p className="ad-section-title">Prix</p>
-            <p className="ad-section-sub">Saisi et affiché en dollars (USD).</p>
-            <div className="ad-grid2">
-              <div className="ad-field">
-                <label className="ad-label" htmlFor="f-price">Prix <em>*</em></label>
-                <div className="ad-prefix"><span>USD</span>
-                  <input id="f-price" className="ad-input" inputMode="decimal" value={f.price_usd} onChange={(e) => set("price_usd", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="0" aria-invalid={f.price_usd !== "" && !priceOk} />
-                </div>
-                <span className="ad-hint">Ex. 45 ou 19.99</span>
-              </div>
-              <div className="ad-field">
-                <label className="ad-label" htmlFor="f-was">Ancien prix <span className="opt">(barré)</span></label>
-                <div className="ad-prefix"><span>USD</span>
-                  <input id="f-was" className="ad-input" inputMode="decimal" value={f.was_usd} onChange={(e) => set("was_usd", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="—" aria-invalid={!!f.was_usd && priceOk && !(was > price)} />
-                </div>
-                <span className="ad-hint">{off ? `Affiché « -${off}% »` : f.was_usd && priceOk ? "Doit être plus élevé que le prix" : "Pour une promotion"}</span>
-              </div>
+                placeholder={type === "physical" ? "Matière, taille, occasion…" : "Pour qui, ce qu’il contient…"} />
             </div>
           </section>
 
-          {/* ---------- physical ---------- */}
+          {/* ---------- stock (shop) ---------- */}
           {type === "physical" && (
-            <>
-              <section className="ad-card">
-                <p className="ad-section-title">Photos <em style={{ color: "var(--ac)", fontStyle: "normal" }}>*</em></p>
-                <p className="ad-section-sub">La 1re photo est la principale ; la 2e apparaît au survol. Format portrait conseillé. Les photos sont compressées automatiquement.</p>
-                <Gallery images={f.images} onChange={(v) => set("images", v)} busy={busyUpload} />
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Couleurs, tailles et stock</p>
-                <p className="ad-section-sub">Le client choisit sa couleur et sa taille sur la page produit. Le stock baisse quand vous confirmez le paiement d’une commande.</p>
-                <div className="ad-field">
-                  <span className="ad-label">Couleurs <span className="opt">(option)</span></span>
-                  <ChipInput values={f.colours} onChange={(v) => set("colours", v)} placeholder="Tapez une couleur puis Entrée" presets={COLOUR_PRESETS} max={12} />
+            <section className="ad-card">
+              <p className="ad-section-title">Stock</p>
+              <label className="ad-switch" style={{ margin: "2px 0 14px" }}>
+                <input type="checkbox" checked={f.hasSizes} onChange={(e) => set("hasSizes", e.target.checked)} />
+                <span className="track" /> Ce produit existe en plusieurs tailles
+              </label>
+              {f.hasSizes ? (
+                <SizesEditor sizes={f.sizes} onChange={(v) => set("sizes", v)} />
+              ) : (
+                <div className="ad-field" style={{ maxWidth: 240 }}>
+                  <label className="ad-label" htmlFor="f-stock">Quantité en stock</label>
+                  <input id="f-stock" className="ad-input" inputMode="numeric" value={f.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} placeholder="Vide = illimité" />
                 </div>
-                <label className="ad-switch" style={{ margin: "6px 0 14px" }}>
-                  <input type="checkbox" checked={f.hasSizes} onChange={(e) => set("hasSizes", e.target.checked)} />
-                  <span className="track" /> Ce produit existe en plusieurs tailles
-                </label>
-                {f.hasSizes ? (
-                  <SizesEditor sizes={f.sizes} onChange={(v) => set("sizes", v)} />
-                ) : (
-                  <div className="ad-field" style={{ maxWidth: 240 }}>
-                    <label className="ad-label" htmlFor="f-stock">Quantité en stock</label>
-                    <input id="f-stock" className="ad-input" inputMode="numeric" value={f.stock} onChange={(e) => set("stock", e.target.value.replace(/\D/g, ""))} placeholder="Laisser vide = illimité" />
-                  </div>
-                )}
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Vente en gros</p>
-                <p className="ad-section-sub">Le client doit acheter au moins la quantité minimum. C’est indiqué sur la page produit, et la boutique a un filtre « En gros ».</p>
-                <label className="ad-switch" style={{ margin: "6px 0 14px" }}>
-                  <input type="checkbox" checked={f.wholesale} onChange={(e) => setF((s) => ({ ...s, wholesale: e.target.checked, min_qty: e.target.checked && !s.min_qty ? "10" : s.min_qty }))} />
-                  <span className="track" /> Vendre ce produit en gros
-                </label>
-                {f.wholesale && (
-                  <div className="ad-field" style={{ maxWidth: 240 }}>
-                    <label className="ad-label" htmlFor="f-minqty">Quantité minimum <em>*</em></label>
-                    <input id="f-minqty" className="ad-input" inputMode="numeric" value={f.min_qty} onChange={(e) => set("min_qty", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 10" aria-invalid={f.min_qty !== "" && Number(f.min_qty) < 2} />
-                    <span className="ad-hint">Nombre minimum d’articles par commande (au moins 2)</span>
-                  </div>
-                )}
-              </section>
-            </>
+              )}
+            </section>
           )}
 
-          {/* ---------- ebook ---------- */}
+          {/* ---------- ebook: file + cover ---------- */}
           {type === "ebook" && (
-            <>
-              <section className="ad-card">
-                <p className="ad-section-title">Fichier PDF</p>
-                <p className="ad-section-sub">Fichier privé : seuls les acheteurs dont le paiement est confirmé (et les admins) peuvent le télécharger.</p>
-                <FileField kind="pdf" accept=".pdf,.epub,application/pdf" value={f.file_path} onChange={(v) => set("file_path", v)} busy={busyUpload}
-                  label="Choisir le PDF" hint="PDF ou ePub, jusqu’à 200 Mo" />
-                <div className="ad-field" style={{ maxWidth: 220, marginTop: 6 }}>
-                  <label className="ad-label" htmlFor="f-pages">Nombre de pages</label>
-                  <input id="f-pages" className="ad-input" inputMode="numeric" value={f.pages} onChange={(e) => set("pages", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 84" />
-                </div>
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Couverture</p>
-                <div className="ad-seg" role="tablist">
-                  <button type="button" className={f.coverMode === "image" ? "on" : ""} onClick={() => set("coverMode", "image")}>Image</button>
-                  <button type="button" className={f.coverMode === "drawn" ? "on" : ""} onClick={() => set("coverMode", "drawn")}>Couverture simple (couleurs)</button>
-                </div>
+            <section className="ad-card">
+              <p className="ad-section-title">Fichier PDF <em style={{ color: "var(--ac)", fontStyle: "normal" }}>*</em></p>
+              <p className="ad-section-sub">Téléchargeable seulement après paiement confirmé.</p>
+              <FileField kind="pdf" accept=".pdf,.epub,application/pdf" value={f.file_path} onChange={(v) => set("file_path", v)} busy={busyUpload}
+                label="Choisir le PDF" hint="PDF ou ePub, jusqu’à 200 Mo" />
+              <div className="ad-field" style={{ marginTop: 14 }}>
+                <span className="ad-label">Couverture</span>
                 {f.coverMode === "image" ? (
                   <SingleImage value={f.thumb} onChange={(v) => set("thumb", v)} busy={busyUpload} label="Choisir l’image de couverture" />
                 ) : (
-                  <div className="ad-colors">
-                    {(["bg", "fg", "accent"] as const).map((k) => (
-                      <label key={k} className="ad-color">
-                        <input type="color" value={f.cover[k]} onChange={(e) => set("cover", { ...f.cover, [k]: e.target.value })} />
-                        {k === "bg" ? "Fond" : k === "fg" ? "Titre" : "Accent"}
-                      </label>
-                    ))}
-                  </div>
+                  <p className="ad-hint">Couverture simple en couleurs (voir Plus d’options).</p>
                 )}
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Chapitres</p>
-                <p className="ad-section-sub">Affichés dans « Ce que vous allez apprendre » sur la page de l’ebook.</p>
-                <ListEditor items={f.chapters} onChange={(v) => set("chapters", v)} max={80} placeholder="Titre du chapitre" addLabel="Ajouter un chapitre" numbered />
-              </section>
-            </>
+              </div>
+            </section>
           )}
 
-          {/* ---------- video ---------- */}
+          {/* ---------- video: full video + thumbnail ---------- */}
           {type === "video" && (
-            <>
-              <section className="ad-card">
-                <p className="ad-section-title">Le cours</p>
-                <div className="ad-grid2">
-                  <div className="ad-field">
-                    <label className="ad-label" htmlFor="f-min">Durée totale (minutes)</label>
-                    <input id="f-min" className="ad-input" inputMode="numeric" value={f.minutes} onChange={(e) => set("minutes", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 48" />
-                  </div>
-                  <div className="ad-field">
-                    <label className="ad-label" htmlFor="f-level">Niveau</label>
-                    <select id="f-level" className="ad-select" value={f.level} onChange={(e) => set("level", e.target.value)}>
-                      <option value="">—</option>
-                      {LEVELS.map((l) => <option key={l}>{l}</option>)}
-                    </select>
-                  </div>
-                </div>
-                <div className="ad-field">
-                  <span className="ad-label">Miniature</span>
-                  <SingleImage value={f.thumb} onChange={(v) => set("thumb", v)} busy={busyUpload} label="Choisir la miniature" wide />
-                  <span className="ad-hint">Image 16:9 affichée sur la carte du cours.</span>
-                </div>
-                <div className="ad-field">
-                  <span className="ad-label">Leçons</span>
-                  <ListEditor items={f.chapters} onChange={(v) => set("chapters", v)} max={80} placeholder="Titre de la leçon" addLabel="Ajouter une leçon" numbered />
-                </div>
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Extrait gratuit <span className="opt ad-muted" style={{ fontWeight: 400, fontSize: 13 }}>(option)</span></p>
-                <p className="ad-section-sub">Visible par tous, pour donner envie d’acheter.</p>
-                <VideoSource mode={f.previewMode} setMode={(m) => set("previewMode", m)} url={f.preview_url} setUrl={(v) => set("preview_url", v)}
-                  file={f.preview_path} setFile={(v) => set("preview_path", v)} kind="preview" busy={busyUpload} hint="MP4, jusqu’à 300 Mo" />
-              </section>
-              <section className="ad-card">
-                <p className="ad-section-title">Vidéo complète</p>
-                <p className="ad-section-sub">Réservée aux acheteurs dont le paiement est confirmé. Un lien YouTube <strong>non répertorié</strong>, Vimeo ou Bunny est le plus léger pour le serveur ; vous pouvez aussi envoyer le fichier.</p>
-                <VideoSource mode={f.videoMode} setMode={(m) => set("videoMode", m)} url={f.video_url} setUrl={(v) => set("video_url", v)}
-                  file={f.video_path} setFile={(v) => set("video_path", v)} kind="video" busy={busyUpload} hint="MP4, jusqu’à 4 Go (gardez l’écran allumé pendant l’envoi)" />
-              </section>
-            </>
+            <section className="ad-card">
+              <p className="ad-section-title">Vidéo du cours <em style={{ color: "var(--ac)", fontStyle: "normal" }}>*</em></p>
+              <p className="ad-section-sub">Visible seulement après paiement confirmé. Un lien YouTube <strong>non répertorié</strong> ou Vimeo est le plus simple.</p>
+              <VideoSource mode={f.videoMode} setMode={(m) => set("videoMode", m)} url={f.video_url} setUrl={(v) => set("video_url", v)}
+                file={f.video_path} setFile={(v) => set("video_path", v)} kind="video" busy={busyUpload} hint="MP4, jusqu’à 4 Go (gardez l’écran allumé pendant l’envoi)" />
+              <div className="ad-field" style={{ marginTop: 14 }}>
+                <span className="ad-label">Miniature</span>
+                <SingleImage value={f.thumb} onChange={(v) => set("thumb", v)} busy={busyUpload} label="Choisir la miniature" wide />
+              </div>
+            </section>
           )}
 
-          {/* ---------- publishing ---------- */}
+          {/* ---------- online ---------- */}
           <section className="ad-card">
-            <p className="ad-section-title">Publication</p>
-            <label className="ad-switch" style={{ marginBottom: 14 }}>
+            <label className="ad-switch">
               <input type="checkbox" checked={f.active} onChange={(e) => set("active", e.target.checked)} />
               <span className="track" /> {f.active ? "En ligne : visible sur le site" : "Masqué : invisible sur le site"}
             </label>
-            <div className="ad-grid2">
-              <div className="ad-field">
-                <label className="ad-label" htmlFor="f-slug">Adresse de la page</label>
-                <input id="f-slug" className="ad-input" value={slug} onChange={(e) => setF((s) => ({ ...s, slug: slugify(e.target.value), slugTouched: true }))} placeholder="creee-depuis-le-nom" />
-                <span className="ad-hint">{TYPE_INFO[type].path}{slug || "…"}</span>
-              </div>
-              <div className="ad-field">
-                <label className="ad-label" htmlFor="f-pos">Ordre d’affichage</label>
-                <input id="f-pos" className="ad-input" inputMode="numeric" value={f.position} onChange={(e) => set("position", e.target.value.replace(/\D/g, ""))} />
-                <span className="ad-hint">0 = en premier.</span>
-              </div>
-            </div>
           </section>
+
+          {/* ---------- more options (folded) ---------- */}
+          <button type="button" className="ad-btn ad-btn-block" style={{ margin: "14px 0", justifyContent: "space-between" }}
+            aria-expanded={more} onClick={() => setMore((m) => !m)}>
+            <span>Plus d’options <span className="ad-muted" style={{ fontWeight: 400 }}>(facultatif{filledExtras ? ` · ${filledExtras} rempli${filledExtras > 1 ? "s" : ""}` : ""})</span></span>
+            {more ? <Ic.up size={16} /> : <Ic.down size={16} />}
+          </button>
+
+          {more && (
+            <>
+              <section className="ad-card">
+                <p className="ad-section-title">Promotion et étiquette</p>
+                <div className="ad-grid2">
+                  <div className="ad-field">
+                    <label className="ad-label" htmlFor="f-was">Ancien prix <span className="opt">(barré)</span></label>
+                    <div className="ad-prefix"><span>USD</span>
+                      <input id="f-was" className="ad-input" inputMode="decimal" value={f.was_usd} onChange={(e) => set("was_usd", e.target.value.replace(/[^\d.,]/g, ""))} placeholder="—" aria-invalid={!!f.was_usd && priceOk && !(was > price)} />
+                    </div>
+                    <span className="ad-hint">{off ? `Affiché « -${off}% »` : f.was_usd && priceOk ? "Doit être plus élevé que le prix" : "Pour une promotion"}</span>
+                  </div>
+                  <div className="ad-field">
+                    <label className="ad-label" htmlFor="f-badge">Étiquette</label>
+                    <input id="f-badge" className="ad-input" list="f-badges" value={f.badge} maxLength={30} onChange={(e) => set("badge", e.target.value)} placeholder="Nouveau…" />
+                    <datalist id="f-badges">{BADGES.map((c) => <option key={c} value={c} />)}</datalist>
+                    <span className="ad-hint">Petit badge sur la photo.</span>
+                  </div>
+                </div>
+                <div className="ad-field">
+                  <label className="ad-label" htmlFor="f-short">Résumé en une phrase</label>
+                  <input id="f-short" className="ad-input" value={f.short} maxLength={240} onChange={(e) => set("short", e.target.value)}
+                    placeholder="Vide = début de la description" />
+                </div>
+              </section>
+
+              {type === "physical" && (
+                <>
+                  <section className="ad-card">
+                    <p className="ad-section-title">Détails</p>
+                    <div className="ad-field">
+                      <span className="ad-label">Couleurs</span>
+                      <ChipInput values={f.colours} onChange={(v) => set("colours", v)} placeholder="Tapez une couleur puis Entrée" presets={COLOUR_PRESETS} max={12} />
+                    </div>
+                    <div className="ad-field">
+                      <span className="ad-label">Points clés</span>
+                      <ListEditor items={f.details} onChange={(v) => set("details", v)} max={20} placeholder="Ex. 100 % coton" addLabel="Ajouter un point" />
+                    </div>
+                  </section>
+                  <section className="ad-card">
+                    <p className="ad-section-title">Vente en gros</p>
+                    <label className="ad-switch" style={{ margin: "2px 0 14px" }}>
+                      <input type="checkbox" checked={f.wholesale} onChange={(e) => setF((s) => ({ ...s, wholesale: e.target.checked, min_qty: e.target.checked && !s.min_qty ? "10" : s.min_qty }))} />
+                      <span className="track" /> Vendre ce produit en gros
+                    </label>
+                    {f.wholesale && (
+                      <div className="ad-field" style={{ maxWidth: 240 }}>
+                        <label className="ad-label" htmlFor="f-minqty">Quantité minimum <em>*</em></label>
+                        <input id="f-minqty" className="ad-input" inputMode="numeric" value={f.min_qty} onChange={(e) => set("min_qty", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 10" aria-invalid={f.min_qty !== "" && Number(f.min_qty) < 2} />
+                        <span className="ad-hint">Au moins 2 articles par commande</span>
+                      </div>
+                    )}
+                  </section>
+                </>
+              )}
+
+              {type === "ebook" && (
+                <section className="ad-card">
+                  <p className="ad-section-title">Détails de l’ebook</p>
+                  <div className="ad-field" style={{ maxWidth: 220 }}>
+                    <label className="ad-label" htmlFor="f-pages">Nombre de pages</label>
+                    <input id="f-pages" className="ad-input" inputMode="numeric" value={f.pages} onChange={(e) => set("pages", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 84" />
+                  </div>
+                  <div className="ad-field">
+                    <span className="ad-label">Chapitres</span>
+                    <ListEditor items={f.chapters} onChange={(v) => set("chapters", v)} max={80} placeholder="Titre du chapitre" addLabel="Ajouter un chapitre" numbered />
+                  </div>
+                  <div className="ad-field">
+                    <span className="ad-label">Pas d’image de couverture ?</span>
+                    <div className="ad-seg" role="tablist">
+                      <button type="button" className={f.coverMode === "image" ? "on" : ""} onClick={() => set("coverMode", "image")}>Image</button>
+                      <button type="button" className={f.coverMode === "drawn" ? "on" : ""} onClick={() => set("coverMode", "drawn")}>Couverture simple (couleurs)</button>
+                    </div>
+                    {f.coverMode === "drawn" && (
+                      <div className="ad-colors">
+                        {(["bg", "fg", "accent"] as const).map((k) => (
+                          <label key={k} className="ad-color">
+                            <input type="color" value={f.cover[k]} onChange={(e) => set("cover", { ...f.cover, [k]: e.target.value })} />
+                            {k === "bg" ? "Fond" : k === "fg" ? "Titre" : "Accent"}
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {type === "video" && (
+                <section className="ad-card">
+                  <p className="ad-section-title">Détails du cours</p>
+                  <div className="ad-grid2">
+                    <div className="ad-field">
+                      <label className="ad-label" htmlFor="f-min">Durée totale (minutes)</label>
+                      <input id="f-min" className="ad-input" inputMode="numeric" value={f.minutes} onChange={(e) => set("minutes", e.target.value.replace(/\D/g, ""))} placeholder="Ex. 48" />
+                    </div>
+                    <div className="ad-field">
+                      <label className="ad-label" htmlFor="f-level">Niveau</label>
+                      <select id="f-level" className="ad-select" value={f.level} onChange={(e) => set("level", e.target.value)}>
+                        <option value="">—</option>
+                        {LEVELS.map((l) => <option key={l}>{l}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="ad-field">
+                    <span className="ad-label">Leçons</span>
+                    <ListEditor items={f.chapters} onChange={(v) => set("chapters", v)} max={80} placeholder="Titre de la leçon" addLabel="Ajouter une leçon" numbered />
+                  </div>
+                  <div className="ad-field">
+                    <span className="ad-label">Extrait gratuit</span>
+                    <p className="ad-hint" style={{ marginBottom: 8 }}>Visible par tous, pour donner envie d’acheter.</p>
+                    <VideoSource mode={f.previewMode} setMode={(m) => set("previewMode", m)} url={f.preview_url} setUrl={(v) => set("preview_url", v)}
+                      file={f.preview_path} setFile={(v) => set("preview_path", v)} kind="preview" busy={busyUpload} hint="MP4, jusqu’à 300 Mo" />
+                  </div>
+                </section>
+              )}
+
+              <section className="ad-card">
+                <p className="ad-section-title">Page sur le site</p>
+                <div className="ad-grid2">
+                  <div className="ad-field">
+                    <label className="ad-label" htmlFor="f-slug">Adresse de la page</label>
+                    <input id="f-slug" className="ad-input" value={slug} onChange={(e) => setF((s) => ({ ...s, slug: slugify(e.target.value), slugTouched: true }))} placeholder="creee-depuis-le-nom" />
+                    <span className="ad-hint">{TYPE_INFO[type].path}{slug || "…"}</span>
+                  </div>
+                  <div className="ad-field">
+                    <label className="ad-label" htmlFor="f-pos">Ordre d’affichage</label>
+                    <input id="f-pos" className="ad-input" inputMode="numeric" value={f.position} onChange={(e) => set("position", e.target.value.replace(/\D/g, ""))} />
+                    <span className="ad-hint">0 = en premier.</span>
+                  </div>
+                </div>
+              </section>
+            </>
+          )}
         </div>
 
         {/* ---------- live preview ---------- */}
@@ -397,8 +422,8 @@ export function ProductForm({ id, initial, rate, categories }: { id?: string; in
 // ---------- pieces ----------
 
 function Checklist({ f, priceOk }: { f: FormState; priceOk: boolean }) {
-  const items: [boolean, string][] = [[!!f.name.trim(), "Nom"], [priceOk, "Prix en USD"], [!!f.short.trim(), "Résumé"]];
-  if (f.type === "physical") items.push([f.images.length > 0, "Au moins 1 photo"], [!f.hasSizes || f.sizes.some((s) => s.size.trim()), "Tailles"]);
+  const items: [boolean, string][] = [[!!f.name.trim(), "Nom"], [priceOk, "Prix en USD"]];
+  if (f.type === "physical") { items.push([f.images.length > 0, "Au moins 1 photo"]); if (f.hasSizes) items.push([f.sizes.some((s) => s.size.trim()), "Tailles"]); }
   if (f.type === "ebook") items.push([!!f.file_path, "Fichier PDF"], [f.coverMode === "drawn" || !!f.thumb, "Couverture"]);
   if (f.type === "video") items.push([!!(f.videoMode === "url" ? f.video_url : f.video_path), "Vidéo complète"], [!!f.thumb, "Miniature"]);
   return (
